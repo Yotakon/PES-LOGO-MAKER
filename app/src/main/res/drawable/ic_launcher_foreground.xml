@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Escudo con banda central, dentro de la zona segura (66dp centrales de 108dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,24L78,32v22c0,14 -10,24 -24,30c-14,-6 -24,-16 -24,-30V32z" />
+    <path
+        android:fillColor="#D32F2F"
+        android:pathData="M54,29L73,35.5v18.5c0,11 -8,19.5 -19,25c-11,-5.500 -19,-14 -19,-25V35.500z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M35,48h38v10h-38z" />
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M54,43a10,10 0 1,0 0.01,0z" />
+</vector>

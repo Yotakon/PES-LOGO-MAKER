@@ -1,0 +1,11 @@
+# Compilación
+build/
+.gradle/
+*.iml
+local.properties
+.kotlin/
+
+# Firma: NO subir nunca (quien tenga esto puede publicar actualizaciones con tu identidad)
+signing/*.jks
+signing/*.keystore
+signing/keystore.properties

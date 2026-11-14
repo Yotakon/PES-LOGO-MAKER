@@ -1,0 +1,31 @@
+name: Publicar APK
+
+on:
+  push:
+    branches: [app-pes-logo-maker]
+    paths:
+      - 'apk/**'
+      - '.github/workflows/apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publicar prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source apk/release.env
+          cd apk
+          md5sum *.apk | tee md5.txt
+          gh release delete "$TAG" --cleanup-tag --yes -R "$GITHUB_REPOSITORY" || true
+          gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
+            --title "$TITLE" --notes-file NOTAS.md \
+            -R "$GITHUB_REPOSITORY" ./*.apk md5.txt

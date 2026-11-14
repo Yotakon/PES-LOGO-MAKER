@@ -1,0 +1,223 @@
+package com.peslogomaker.core
+
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * Reduce una imagen ARGB a una paleta de como máximo N colores (corte por mediana ponderado por población).
+ * Transparencia binaria: alpha < 128 es transparente y ocupa el índice 0 solo si hay píxeles transparentes.
+ * Es lo que admite el formato de emblemas y logos de PES.
+ */
+object Quantizer {
+
+    private const val ALPHA_CUTOFF = 128
+
+    // Pesos de percepción aproximados por canal (R, G, B) para elegir ejes de corte y color más cercano.
+    private const val WR = 3
+    private const val WG = 4
+    private const val WB = 2
+
+    fun quantize(img: ArgbImage, maxColors: Int, dither: Boolean): IndexedImage {
+        require(maxColors in 2..256)
+        val n = img.pixels.size
+        var transparent = 0
+        for (p in img.pixels) if ((p ushr 24) < ALPHA_CUTOFF) transparent++
+        val hasTransparent = transparent > 0
+        val limit = maxColors - if (hasTransparent) 1 else 0
+
+        if (transparent == n) {
+            return IndexedImage(img.width, img.height, intArrayOf(0), 0, ByteArray(n))
+        }
+
+        // Histograma exacto de colores opacos.
+        val opaque = IntArray(n - transparent)
+        var k = 0
+        for (p in img.pixels) if ((p ushr 24) >= ALPHA_CUTOFF) opaque[k++] = p and 0xFFFFFF
+        opaque.sort()
+        val colors = ArrayList<Int>()
+        val counts = ArrayList<Int>()
+        var i = 0
+        while (i < opaque.size) {
+            var j = i
+            while (j < opaque.size && opaque[j] == opaque[i]) j++
+            colors.add(opaque[i])
+            counts.add(j - i)
+            i = j
+        }
+        val colorArr = colors.toIntArray()
+        val countArr = counts.toIntArray()
+
+        val colorPalette: IntArray = if (colorArr.size <= limit) {
+            // Cabe exacto: más frecuentes primero.
+            colorArr.indices.sortedByDescending { countArr[it] }.map { colorArr[it] }.toIntArray()
+        } else {
+            medianCut(colorArr, countArr, limit)
+        }
+
+        val palette = if (hasTransparent) intArrayOf(0) + colorPalette else colorPalette
+        val offset = if (hasTransparent) 1 else 0
+        val indices = ByteArray(n)
+
+        if (dither) {
+            ditherMap(img, palette, offset, indices)
+        } else {
+            val cache = HashMap<Int, Int>()
+            for (p in 0 until n) {
+                val px = img.pixels[p]
+                if ((px ushr 24) < ALPHA_CUTOFF) {
+                    indices[p] = 0
+                } else {
+                    val rgb = px and 0xFFFFFF
+                    val idx = cache.getOrPut(rgb) { nearest(palette, offset, (rgb shr 16) and 0xFF, (rgb shr 8) and 0xFF, rgb and 0xFF) }
+                    indices[p] = idx.toByte()
+                }
+            }
+        }
+        return IndexedImage(img.width, img.height, palette, if (hasTransparent) 0 else -1, indices)
+    }
+
+    private fun nearest(palette: IntArray, from: Int, r: Int, g: Int, b: Int): Int {
+        var best = from
+        var bestD = Int.MAX_VALUE
+        for (idx in from until palette.size) {
+            val c = palette[idx]
+            val dr = ((c shr 16) and 0xFF) - r
+            val dg = ((c shr 8) and 0xFF) - g
+            val db = (c and 0xFF) - b
+            val d = WR * dr * dr + WG * dg * dg + WB * db * db
+            if (d < bestD) {
+                bestD = d
+                best = idx
+            }
+        }
+        return best
+    }
+
+    private fun ditherMap(img: ArgbImage, palette: IntArray, from: Int, out: ByteArray) {
+        val w = img.width
+        val h = img.height
+        val err = Array(3) { FloatArray(w * h) }
+        for (y in 0 until h) {
+            for (x in 0 until w) {
+                val p = y * w + x
+                val px = img.pixels[p]
+                if ((px ushr 24) < ALPHA_CUTOFF) {
+                    out[p] = 0
+                    continue
+                }
+                val r = (((px shr 16) and 0xFF) + err[0][p]).roundToInt().coerceIn(0, 255)
+                val g = (((px shr 8) and 0xFF) + err[1][p]).roundToInt().coerceIn(0, 255)
+                val b = ((px and 0xFF) + err[2][p]).roundToInt().coerceIn(0, 255)
+                val idx = nearest(palette, from, r, g, b)
+                out[p] = idx.toByte()
+                val c = palette[idx]
+                val er = r - ((c shr 16) and 0xFF)
+                val eg = g - ((c shr 8) and 0xFF)
+                val eb = b - (c and 0xFF)
+                fun spread(dx: Int, dy: Int, f: Float) {
+                    val nx = x + dx
+                    val ny = y + dy
+                    if (nx !in 0 until w || ny !in 0 until h) return
+                    val q = ny * w + nx
+                    if ((img.pixels[q] ushr 24) < ALPHA_CUTOFF) return
+                    err[0][q] += er * f
+                    err[1][q] += eg * f
+                    err[2][q] += eb * f
+                }
+                spread(1, 0, 7f / 16)
+                spread(-1, 1, 3f / 16)
+                spread(0, 1, 5f / 16)
+                spread(1, 1, 1f / 16)
+            }
+        }
+    }
+
+    private class Box(val idx: IntArray, var sse: Double = -1.0)
+
+    private fun medianCut(colors: IntArray, counts: IntArray, target: Int): IntArray {
+        val boxes = ArrayList<Box>()
+        boxes.add(Box(IntArray(colors.size) { it }))
+        boxes[0].sse = sse(boxes[0], colors, counts)
+        while (boxes.size < target) {
+            var pick = -1
+            var best = 0.0
+            for ((bi, b) in boxes.withIndex()) {
+                if (b.idx.size > 1 && b.sse > best) {
+                    best = b.sse
+                    pick = bi
+                }
+            }
+            if (pick < 0) break
+            val box = boxes[pick]
+            // Eje con mayor rango ponderado.
+            var minR = 255; var maxR = 0; var minG = 255; var maxG = 0; var minB = 255; var maxB = 0
+            for (ci in box.idx) {
+                val c = colors[ci]
+                val r = (c shr 16) and 0xFF; val g = (c shr 8) and 0xFF; val b = c and 0xFF
+                minR = min(minR, r); maxR = max(maxR, r)
+                minG = min(minG, g); maxG = max(maxG, g)
+                minB = min(minB, b); maxB = max(maxB, b)
+            }
+            val rangeR = (maxR - minR) * WR
+            val rangeG = (maxG - minG) * WG
+            val rangeB = (maxB - minB) * WB
+            val shift = when {
+                rangeG >= rangeR && rangeG >= rangeB -> 8
+                rangeR >= rangeB -> 16
+                else -> 0
+            }
+            val sorted = box.idx.sortedBy { (colors[it] shr shift) and 0xFF }
+            var total = 0L
+            for (ci in sorted) total += counts[ci]
+            var acc = 0L
+            var cut = 1
+            for (s in sorted.indices) {
+                acc += counts[sorted[s]]
+                if (acc * 2 >= total) {
+                    cut = (s + 1).coerceIn(1, sorted.size - 1)
+                    break
+                }
+            }
+            val left = Box(sorted.subList(0, cut).toIntArray())
+            val right = Box(sorted.subList(cut, sorted.size).toIntArray())
+            left.sse = sse(left, colors, counts)
+            right.sse = sse(right, colors, counts)
+            boxes[pick] = left
+            boxes.add(right)
+        }
+        return boxes.map { average(it, colors, counts) }.toIntArray()
+    }
+
+    private fun sse(box: Box, colors: IntArray, counts: IntArray): Double {
+        if (box.idx.size < 2) return 0.0
+        val mean = meanOf(box, colors, counts)
+        var s = 0.0
+        for (ci in box.idx) {
+            val c = colors[ci]
+            val dr = ((c shr 16) and 0xFF) - mean[0]
+            val dg = ((c shr 8) and 0xFF) - mean[1]
+            val db = (c and 0xFF) - mean[2]
+            s += counts[ci] * (WR * dr * dr + WG * dg * dg + WB * db * db)
+        }
+        return s
+    }
+
+    private fun meanOf(box: Box, colors: IntArray, counts: IntArray): DoubleArray {
+        var r = 0.0; var g = 0.0; var b = 0.0; var t = 0.0
+        for (ci in box.idx) {
+            val c = colors[ci]
+            val w = counts[ci].toDouble()
+            r += w * ((c shr 16) and 0xFF)
+            g += w * ((c shr 8) and 0xFF)
+            b += w * (c and 0xFF)
+            t += w
+        }
+        return doubleArrayOf(r / t, g / t, b / t)
+    }
+
+    private fun average(box: Box, colors: IntArray, counts: IntArray): Int {
+        val m = meanOf(box, colors, counts)
+        return (m[0].roundToInt() shl 16) or (m[1].roundToInt() shl 8) or m[2].roundToInt()
+    }
+}
