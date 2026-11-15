@@ -5,25 +5,30 @@ package com.peslogomaker.ui
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -43,7 +48,10 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.peslogomaker.core.LogoSizes
@@ -51,10 +59,13 @@ import com.peslogomaker.core.RenderedLogo
 import java.util.Locale
 import kotlin.math.abs
 
+/** A partir de este ancho (horizontal o tableta) las opciones y la vista previa van en dos columnas. */
+private val WIDE_BREAKPOINT = 600.dp
+
 private val Presets = listOf(
-    Triple("Ninguno", 1.0, "El HUD no estira"),
-    Triple("16:9", LogoSizes.STRETCH_16_9, "×1,33"),
-    Triple("16:10", LogoSizes.STRETCH_16_10, "×1,20"),
+    "Ninguno" to 1.0,
+    "16:9" to LogoSizes.STRETCH_16_9,
+    "16:10" to LogoSizes.STRETCH_16_10,
 )
 
 @Composable
@@ -63,164 +74,250 @@ fun MainScreen(
     onPickImage: () -> Unit,
     onSave: () -> Unit,
 ) {
-    val s = vm.settings
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        if (maxWidth >= WIDE_BREAKPOINT) {
+            WideLayout(vm, onPickImage, onSave)
+        } else {
+            NarrowLayout(vm, onPickImage, onSave)
+        }
+    }
+}
+
+/** Vertical: todo en una columna con desplazamiento. */
+@Composable
+private fun NarrowLayout(vm: MainViewModel, onPickImage: () -> Unit, onSave: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
-            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        Header()
+        PickImage(vm, onPickImage)
+        HudSection(vm)
+        FitSection(vm)
+        ColorsSection(vm)
+        PreviewSection(vm, side = 140.dp)
+        SaveSection(vm, onSave)
+    }
+}
+
+/**
+ * Horizontal: arriba el título; debajo dos columnas del mismo ancho, cada una con su desplazamiento.
+ * A la izquierda los ajustes y a la derecha la vista previa y el guardado, para ver el resultado mientras se ajusta.
+ */
+@Composable
+private fun WideLayout(vm: MainViewModel, onPickImage: () -> Unit, onSave: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Header()
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(
+                Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                PickImage(vm, onPickImage)
+                HudSection(vm)
+                FitSection(vm)
+                ColorsSection(vm)
+            }
+            Column(
+                Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                PreviewSection(vm, side = 150.dp)
+                SaveSection(vm, onSave)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Header() {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text("PES Logo Maker", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text(
             "Emblemas y logos en PNG indexado para PES Fan Editor, sin estirar y con el estiramiento del HUD compensado.",
             style = MaterialTheme.typography.bodyMedium,
         )
-
-        Button(onClick = onPickImage, Modifier.fillMaxWidth()) { Text("Elegir imagen") }
-        vm.loadError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        if (vm.sourceLabel.isNotEmpty()) Text("Origen: ${vm.sourceLabel}", style = MaterialTheme.typography.bodySmall)
-
-        Section("Estiramiento del HUD") {
-            Text(
-                "En pantalla ancha el HUD estira la textura a lo ancho. El logo se estrecha por ese factor para que se vea con su proporción real.",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((label, k, _) in Presets) {
-                    FilterChip(
-                        selected = !vm.customStretch && abs(s.hudStretch - k) < 1e-6,
-                        onClick = { vm.customStretch = false; vm.settings = s.copy(hudStretch = k) },
-                        label = { Text(label) },
-                    )
-                }
-                FilterChip(
-                    selected = vm.customStretch,
-                    onClick = { vm.customStretch = true },
-                    label = { Text("Otro") },
-                )
-            }
-            if (vm.customStretch) {
-                Text("Factor: ×${fmt(s.hudStretch)}", style = MaterialTheme.typography.bodySmall)
-                Slider(
-                    value = s.hudStretch.toFloat(),
-                    onValueChange = { vm.settings = s.copy(hudStretch = (Math.round(it * 100) / 100.0)) },
-                    valueRange = 1f..2f,
-                )
-            }
-        }
-
-        Section("Ajuste") {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = !s.fill,
-                    onClick = { vm.settings = s.copy(fill = false) },
-                    label = { Text("Entero (sin recortar)") },
-                )
-                FilterChip(
-                    selected = s.fill,
-                    onClick = { vm.settings = s.copy(fill = true) },
-                    label = { Text("Llenar (recorta)") },
-                )
-            }
-            SwitchRow("Recortar bordes transparentes", s.trim) { vm.settings = s.copy(trim = it) }
-            SwitchRow("Quitar fondo liso", s.removeBackground) { vm.settings = s.copy(removeBackground = it) }
-            if (s.removeBackground) {
-                Text("Tolerancia del fondo: ${s.backgroundTolerance}", style = MaterialTheme.typography.bodySmall)
-                Slider(
-                    value = s.backgroundTolerance.toFloat(),
-                    onValueChange = { vm.settings = s.copy(backgroundTolerance = it.toInt()) },
-                    valueRange = 0f..100f,
-                )
-            }
-            Text("Margen: ${s.marginPercent}%", style = MaterialTheme.typography.bodySmall)
-            Slider(
-                value = s.marginPercent.toFloat(),
-                onValueChange = { vm.settings = s.copy(marginPercent = it.toInt()) },
-                valueRange = 0f..25f,
-            )
-        }
-
-        Section("Colores") {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (c in listOf(16, 128, 256)) {
-                    FilterChip(
-                        selected = s.colors == c,
-                        onClick = { vm.settings = s.copy(colors = c) },
-                        label = { Text("$c") },
-                    )
-                }
-            }
-            Text(
-                "Tope por tamaño: 64×64 admite hasta 128 (o 16); 32×32 y 16×16 siempre 16; 128, 256 y 512 usan lo que elijas. El índice 0 queda transparente.",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            SwitchRow("Tramado (dithering)", s.dither) { vm.settings = s.copy(dither = it) }
-        }
-
-        Section("Tamaño y vista previa") {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (size in LogoSizes.ALL) {
-                    FilterChip(
-                        selected = vm.previewSize == size,
-                        onClick = { vm.previewSize = size },
-                        label = { Text("$size") },
-                    )
-                }
-            }
-            Text("Se guarda el tamaño que dejes marcado.", style = MaterialTheme.typography.bodySmall)
-            val p = vm.preview
-            if (p == null) {
-                Text("Elige una imagen para ver el resultado.", style = MaterialTheme.typography.bodySmall)
-            } else {
-                PreviewPair(p, s.hudStretch)
-                Text(
-                    "${p.size}×${p.size} · ${p.indexed.opaqueColors} colores usados (máx. ${p.colorLimit}) · PNG indexado de ${
-                        if (p.indexed.colorCount <= 16) 4 else 8
-                    } bits",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                Text(LogoSizes.usage(p.size), style = MaterialTheme.typography.bodySmall)
-            }
-        }
-
-        Section("Guardar") {
-            OutlinedTextField(
-                value = vm.baseName,
-                onValueChange = { vm.baseName = it },
-                label = { Text("Nombre") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Button(
-                onClick = onSave,
-                enabled = vm.source != null && vm.export !is ExportState.Working,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text("Guardar ${vm.previewSize}×${vm.previewSize}") }
-            when (val e = vm.export) {
-                is ExportState.Working -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                is ExportState.Done -> Text(e.message, style = MaterialTheme.typography.bodySmall)
-                is ExportState.Failed -> Text(e.message, color = MaterialTheme.colorScheme.error)
-                ExportState.Idle -> {}
-            }
-        }
-
-        Text(
-            "Versión ${vm.versionName}. Comprueba el resultado en PES Fan Editor y en el juego.",
-            style = MaterialTheme.typography.labelSmall,
-        )
-        Spacer(Modifier.height(24.dp))
     }
 }
 
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun PickImage(vm: MainViewModel, onPickImage: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Button(onClick = onPickImage, Modifier.fillMaxWidth()) { Text("Elegir imagen") }
+        vm.loadError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (vm.sourceLabel.isNotEmpty()) Text("Origen: ${vm.sourceLabel}", style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun HudSection(vm: MainViewModel) {
+    val s = vm.settings
+    Section("Estiramiento del HUD") {
+        Text(
+            "En pantalla ancha el HUD estira la textura a lo ancho. El logo se estrecha por ese factor para que se vea con su proporción real.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        val presetIndex = Presets.indexOfFirst { abs(s.hudStretch - it.second) < 1e-6 }
+        val selected = if (vm.customStretch || presetIndex < 0) Presets.size else presetIndex
+        OptionRow(Presets.map { it.first } + "Otro", selected) { i ->
+            if (i < Presets.size) {
+                vm.customStretch = false
+                vm.settings = s.copy(hudStretch = Presets[i].second)
+            } else {
+                vm.customStretch = true
+            }
+        }
+        if (vm.customStretch) {
+            Text("Factor: ×${fmt(s.hudStretch)}", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = s.hudStretch.toFloat(),
+                onValueChange = { vm.settings = s.copy(hudStretch = (Math.round(it * 100) / 100.0)) },
+                valueRange = 1f..2f,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FitSection(vm: MainViewModel) {
+    val s = vm.settings
+    Section("Ajuste") {
+        OptionRow(listOf("Entero", "Llenar"), if (s.fill) 1 else 0) { vm.settings = s.copy(fill = it == 1) }
+        Text(
+            "Entero: el logo cabe completo. Llenar: ocupa todo el cuadrado y recorta lo que sobre.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        SwitchRow("Recortar bordes transparentes", s.trim) { vm.settings = s.copy(trim = it) }
+        SwitchRow("Quitar fondo liso", s.removeBackground) { vm.settings = s.copy(removeBackground = it) }
+        if (s.removeBackground) {
+            Text("Tolerancia del fondo: ${s.backgroundTolerance}", style = MaterialTheme.typography.bodySmall)
+            Slider(
+                value = s.backgroundTolerance.toFloat(),
+                onValueChange = { vm.settings = s.copy(backgroundTolerance = it.toInt()) },
+                valueRange = 0f..100f,
+            )
+        }
+        Text("Margen: ${s.marginPercent}%", style = MaterialTheme.typography.bodySmall)
+        Slider(
+            value = s.marginPercent.toFloat(),
+            onValueChange = { vm.settings = s.copy(marginPercent = it.toInt()) },
+            valueRange = 0f..25f,
+        )
+    }
+}
+
+@Composable
+private fun ColorsSection(vm: MainViewModel) {
+    val s = vm.settings
+    val options = listOf(16, 128, 256)
+    Section("Colores") {
+        OptionRow(options.map { "$it" }, options.indexOf(s.colors)) { vm.settings = s.copy(colors = options[it]) }
+        Text(
+            "Tope por tamaño: 64×64 admite hasta 128 (o 16); 32×32 y 16×16 siempre 16; 128, 256 y 512 usan lo que elijas. El índice 0 queda transparente.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        SwitchRow("Tramado (dithering)", s.dither) { vm.settings = s.copy(dither = it) }
+    }
+}
+
+@Composable
+private fun PreviewSection(vm: MainViewModel, side: Dp) {
+    Section("Tamaño y vista previa") {
+        OptionRow(LogoSizes.ALL.map { "$it" }, LogoSizes.ALL.indexOf(vm.previewSize), gap = 6.dp) { vm.previewSize = LogoSizes.ALL[it] }
+        Text("Se guarda el tamaño que dejes marcado.", style = MaterialTheme.typography.bodySmall)
+        val p = vm.preview
+        if (p == null) {
+            Text("Elige una imagen para ver el resultado.", style = MaterialTheme.typography.bodySmall)
+        } else {
+            PreviewPair(p, vm.settings.hudStretch, side)
+            Text(
+                "${p.size}×${p.size} · ${p.indexed.opaqueColors} colores usados (máx. ${p.colorLimit}) · PNG indexado de ${
+                    if (p.indexed.colorCount <= 16) 4 else 8
+                } bits",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(LogoSizes.usage(p.size), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun SaveSection(vm: MainViewModel, onSave: () -> Unit) {
+    Section("Guardar") {
+        OutlinedTextField(
+            value = vm.baseName,
+            onValueChange = { vm.baseName = it },
+            label = { Text("Nombre") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Button(
+            onClick = onSave,
+            enabled = vm.source != null && vm.export !is ExportState.Working,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Guardar") }
+        when (val e = vm.export) {
+            is ExportState.Working -> LinearProgressIndicator(Modifier.fillMaxWidth())
+            is ExportState.Done -> Text(e.message, style = MaterialTheme.typography.bodySmall)
+            is ExportState.Failed -> Text(e.message, color = MaterialTheme.colorScheme.error)
+            ExportState.Idle -> {}
+        }
+    }
+}
+
+/** Tarjeta de ancho completo: todas miden lo mismo en su columna, tengan el contenido que tengan. */
+@Composable
+private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             content()
         }
+    }
+}
+
+/**
+ * Fila de opciones excluyentes: todas del mismo ancho y alto, con el mismo marco esté o no seleccionada
+ * (la seleccionada solo cambia de color y de grosor de borde, no de tamaño).
+ */
+@Composable
+private fun OptionRow(options: List<String>, selected: Int, gap: Dp = 8.dp, onSelect: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+        options.forEachIndexed { i, label ->
+            OptionButton(label, i == selected, { onSelect(i) }, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun OptionButton(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val shape = RoundedCornerShape(10.dp)
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .height(44.dp)
+            .clip(shape)
+            .background(if (selected) scheme.primaryContainer else Color.Transparent)
+            .border(if (selected) 2.dp else 1.dp, if (selected) scheme.primary else scheme.outline, shape)
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            Modifier.padding(horizontal = 4.dp),
+            color = if (selected) scheme.onPrimaryContainer else scheme.onSurface,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            style = MaterialTheme.typography.labelLarge,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -233,12 +330,11 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 }
 
 @Composable
-private fun PreviewPair(p: RenderedLogo, stretch: Double) {
+private fun PreviewPair(p: RenderedLogo, stretch: Double, side: Dp) {
     val bmp = remember(p) {
         val a = p.preview
         Bitmap.createBitmap(a.pixels, a.width, a.height, Bitmap.Config.ARGB_8888).asImageBitmap()
     }
-    val side = 140.dp
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CheckerImage(bmp, side, side)

@@ -53,10 +53,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var export by mutableStateOf<ExportState>(ExportState.Idle)
         private set
 
-    val versionName: String = runCatching {
-        app.packageManager.getPackageInfo(app.packageName, 0).versionName
-    }.getOrNull() ?: "?"
-
     @OptIn(FlowPreview::class)
     private fun startPreviewLoop() {
         viewModelScope.launch {
