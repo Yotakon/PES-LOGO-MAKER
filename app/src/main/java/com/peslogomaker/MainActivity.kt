@@ -1,9 +1,10 @@
 package com.peslogomaker
 
-import android.app.Activity
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,8 +16,6 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
 import com.peslogomaker.ui.MainScreen
 import com.peslogomaker.ui.MainViewModel
 import com.peslogomaker.ui.RainbowColors
@@ -28,6 +27,7 @@ class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
             val dark = vm.darkOverride ?: isSystemInDarkTheme()
@@ -38,13 +38,11 @@ class MainActivity : ComponentActivity() {
                     if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
                 else -> solidColorScheme(RainbowColors[vm.solidIndex].color, dark)
             }
-            // Iconos de la barra de estado y de navegación legibles sobre el fondo elegido.
-            val view = LocalView.current
+            // Las barras del sistema son transparentes: se ve el color del tema debajo de ellas, y sus iconos
+            // pasan a claros u oscuros según el modo elegido en la app (no solo el del sistema).
             SideEffect {
-                val window = (view.context as Activity).window
-                val controller = WindowCompat.getInsetsController(window, view)
-                controller.isAppearanceLightStatusBars = !dark
-                controller.isAppearanceLightNavigationBars = !dark
+                val bars = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { _ -> dark }
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
             MaterialTheme(colorScheme = colorScheme) {
                 Surface {
