@@ -40,8 +40,12 @@ GIF **indexados**:
 - PNG de paleta; 4 bits por píxel con 16 colores o menos, 8 bits si no.
 - Transparencia: solo el índice 0 (entrada de paleta con alfa 0). Si la imagen no tiene transparencia, se usan todos
   los colores.
-- Reducción de colores por corte de mediana y refinado k-means ponderado por población, con tramado opcional.
-- Reescalado bicúbico (Catmull-Rom) sobre canales premultiplicados. Medido frente a un dibujo vectorial de referencia, la
+- Reducción de colores por corte de mediana y refinado k-means ponderado por población, con tramado opcional. El tramado
+  (Floyd-Steinberg) simula tonos intermedios con puntos y sirve en fotos y degradados con pocos colores; en escudos de colores
+  planos solo añade ruido, por eso viene desactivado.
+- Reescalado sobre canales premultiplicados, con filtro a elegir: **bicúbico** (Catmull-Rom, por defecto, más nítido) o
+  **bilineal** (más suave). En las pruebas el bilineal tiene entre un 8 % y un 12 % menos de nitidez y un error entre un 4 % y
+  un 16 % mayor en emblemas con bordes duros; en degradados suaves queda igual. Medido frente a un dibujo vectorial de referencia, la
   versión 1.1.0 baja el error medio de 5,08 a 4,45 (0-255 por canal); con 16 colores baja entre 9 % y 21 %. En el emblema de prueba a 64×64 y 128
   colores el error ya está en el mínimo que permite la transparencia de 1 bit del formato.
 

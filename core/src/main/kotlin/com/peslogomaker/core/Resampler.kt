@@ -7,30 +7,37 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Reescalado separable bicúbico (Catmull-Rom, con el radio ampliado al reducir para promediar toda el área) sobre
+ * Reescalado separable (bicúbico Catmull-Rom o bilineal, con el radio ampliado al reducir para promediar toda el área) sobre
  * canales premultiplicados, para que los bordes transparentes no tiñan el color.
  */
 object Resampler {
 
-    /** Radio del filtro bicúbico Catmull-Rom (B=0, C=0,5) en píxeles de destino. */
-    private const val RADIUS = 2.0
+    /** Radio del filtro en píxeles de destino. */
+    private fun radius(filter: ResizeFilter) = if (filter == ResizeFilter.BICUBIC) 2.0 else 1.0
 
-    /** Catmull-Rom: más nítido que el bilineal y con poco rebote en los bordes (los valores se acotan al final). */
-    private fun weight(x: Double): Double {
+    /**
+     * Peso de un píxel a distancia [x] del centro.
+     * Bicúbico: Catmull-Rom (B=0, C=0,5), más nítido y con poco rebote en los bordes (los valores se acotan al final).
+     * Bilineal: triangular.
+     */
+    private fun weight(filter: ResizeFilter, x: Double): Double {
         val a = abs(x)
-        return when {
-            a < 1.0 -> 1.5 * a * a * a - 2.5 * a * a + 1.0
-            a < 2.0 -> -0.5 * a * a * a + 2.5 * a * a - 4.0 * a + 2.0
-            else -> 0.0
+        return when (filter) {
+            ResizeFilter.BILINEAR -> if (a < 1.0) 1.0 - a else 0.0
+            ResizeFilter.BICUBIC -> when {
+                a < 1.0 -> 1.5 * a * a * a - 2.5 * a * a + 1.0
+                a < 2.0 -> -0.5 * a * a * a + 2.5 * a * a - 4.0 * a + 2.0
+                else -> 0.0
+            }
         }
     }
 
     private class Taps(val count: IntArray, val offset: IntArray, val weights: FloatArray)
 
     /** Pesos de un eje: para cada destino, qué píxeles de origen (dentro de [0, srcLen)) y con qué peso. */
-    private fun taps(srcLen: Int, dstLen: Int): Taps {
+    private fun taps(srcLen: Int, dstLen: Int, filter: ResizeFilter): Taps {
         val scale = srcLen.toDouble() / dstLen
-        val support = RADIUS * max(1.0, scale)
+        val support = radius(filter) * max(1.0, scale)
         val stretch = max(1.0, scale)
         val count = IntArray(dstLen)
         val offset = IntArray(dstLen)
@@ -42,7 +49,7 @@ object Resampler {
             val ws = ArrayList<Pair<Int, Double>>()
             var sum = 0.0
             for (x in lo..hi) {
-                val w = weight((x - center) / stretch)
+                val w = weight(filter, (x - center) / stretch)
                 if (w == 0.0) continue
                 val cx = x.coerceIn(0, srcLen - 1)
                 ws.add(cx to w)
@@ -63,13 +70,13 @@ object Resampler {
     /**
      * Reescala la región (sx, sy, sw, sh) de [src] a dw x dh.
      */
-    fun resize(src: ArgbImage, sx: Int, sy: Int, sw: Int, sh: Int, dw: Int, dh: Int): ArgbImage {
+    fun resize(src: ArgbImage, sx: Int, sy: Int, sw: Int, sh: Int, dw: Int, dh: Int, filter: ResizeFilter = ResizeFilter.BICUBIC): ArgbImage {
         require(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= src.width && sy + sh <= src.height) {
             "Región fuera de la imagen"
         }
         require(dw > 0 && dh > 0)
-        val tx = taps(sw, dw)
-        val ty = taps(sh, dh)
+        val tx = taps(sw, dw, filter)
+        val ty = taps(sh, dh, filter)
 
         // Pasada horizontal: sh filas x dw columnas x 4 canales (a, r*a, g*a, b*a) en 0..255.
         val tmp = FloatArray(sh * dw * 4)

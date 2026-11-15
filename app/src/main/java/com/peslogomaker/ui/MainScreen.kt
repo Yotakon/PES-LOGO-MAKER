@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.peslogomaker.core.LogoSizes
 import com.peslogomaker.core.RenderedLogo
+import com.peslogomaker.core.ResizeFilter
 import java.util.Locale
 import kotlin.math.abs
 
@@ -97,6 +98,7 @@ private fun NarrowLayout(vm: MainViewModel, onPickImage: () -> Unit, onSave: () 
         PickImage(vm, onPickImage)
         HudSection(vm)
         FitSection(vm)
+        FilterSection(vm)
         ColorsSection(vm)
         PreviewSection(vm, side = 140.dp)
         SaveSection(vm, onSave)
@@ -119,6 +121,7 @@ private fun WideLayout(vm: MainViewModel, onPickImage: () -> Unit, onSave: () ->
                 PickImage(vm, onPickImage)
                 HudSection(vm)
                 FitSection(vm)
+                FilterSection(vm)
                 ColorsSection(vm)
             }
             Column(
@@ -205,6 +208,21 @@ private fun FitSection(vm: MainViewModel) {
             value = s.marginPercent.toFloat(),
             onValueChange = { vm.settings = s.copy(marginPercent = it.toInt()) },
             valueRange = 0f..25f,
+        )
+    }
+}
+
+@Composable
+private fun FilterSection(vm: MainViewModel) {
+    val s = vm.settings
+    val options = listOf(ResizeFilter.BICUBIC to "Bicúbico", ResizeFilter.BILINEAR to "Bilineal")
+    Section("Filtro de reescalado") {
+        OptionRow(options.map { it.second }, options.indexOfFirst { it.first == s.filter }) {
+            vm.settings = s.copy(filter = options[it].first)
+        }
+        Text(
+            "Bicúbico: bordes más nítidos (recomendado para escudos y letras). Bilineal: más suave y con bordes menos marcados.",
+            style = MaterialTheme.typography.bodySmall,
         )
     }
 }

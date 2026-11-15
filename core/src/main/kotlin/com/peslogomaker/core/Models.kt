@@ -36,6 +36,15 @@ class IndexedImage(
     }
 }
 
+/** Filtro con el que se reescala la imagen. */
+enum class ResizeFilter {
+    /** Catmull-Rom: bordes más nítidos. */
+    BICUBIC,
+
+    /** Triangular: más suave, bordes menos marcados. */
+    BILINEAR,
+}
+
 /** Parámetros del logo. */
 data class LogoSettings(
     /**
@@ -56,6 +65,8 @@ data class LogoSettings(
     /** Máximo de colores pedido: 16, 128 o 256. Cada tamaño aplica además su propio tope. */
     val colors: Int = 128,
     val dither: Boolean = false,
+    /** Filtro de reescalado. */
+    val filter: ResizeFilter = ResizeFilter.BICUBIC,
 ) {
     init {
         require(hudStretch in 0.5..4.0) { "hudStretch fuera de rango: $hudStretch" }

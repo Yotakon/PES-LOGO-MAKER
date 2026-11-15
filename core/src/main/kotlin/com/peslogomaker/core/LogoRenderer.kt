@@ -83,7 +83,7 @@ object LogoRenderer {
             }
         }
 
-        val scaled = Resampler.resize(src = prepared, sx = cx, sy = cy, sw = cw, sh = ch, dw = dw, dh = dh)
+        val scaled = Resampler.resize(src = prepared, sx = cx, sy = cy, sw = cw, sh = ch, dw = dw, dh = dh, filter = settings.filter)
         val canvas = IntArray(size * size)
         val ox = (size - dw) / 2
         val oy = (size - dh) / 2

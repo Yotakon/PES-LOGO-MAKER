@@ -21,8 +21,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Cada publicación sube versionCode y versionName. El tag de la publicación es pes-logo-maker-v<versionName>.
-        versionCode = 4
-        versionName = "1.2.1"
+        versionCode = 5
+        versionName = "1.3.0"
     }
 
     signingConfigs {
