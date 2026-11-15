@@ -4,21 +4,34 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Reescalado separable con filtro triangular (bilineal al ampliar, promedio de área al reducir) sobre canales
- * premultiplicados, para que los bordes transparentes no tiñan el color.
+ * Reescalado separable bicúbico (Catmull-Rom, con el radio ampliado al reducir para promediar toda el área) sobre
+ * canales premultiplicados, para que los bordes transparentes no tiñan el color.
  */
 object Resampler {
+
+    /** Radio del filtro bicúbico Catmull-Rom (B=0, C=0,5) en píxeles de destino. */
+    private const val RADIUS = 2.0
+
+    /** Catmull-Rom: más nítido que el bilineal y con poco rebote en los bordes (los valores se acotan al final). */
+    private fun weight(x: Double): Double {
+        val a = abs(x)
+        return when {
+            a < 1.0 -> 1.5 * a * a * a - 2.5 * a * a + 1.0
+            a < 2.0 -> -0.5 * a * a * a + 2.5 * a * a - 4.0 * a + 2.0
+            else -> 0.0
+        }
+    }
 
     private class Taps(val count: IntArray, val offset: IntArray, val weights: FloatArray)
 
     /** Pesos de un eje: para cada destino, qué píxeles de origen (dentro de [0, srcLen)) y con qué peso. */
     private fun taps(srcLen: Int, dstLen: Int): Taps {
         val scale = srcLen.toDouble() / dstLen
-        val support = max(1.0, scale)
+        val support = RADIUS * max(1.0, scale)
+        val stretch = max(1.0, scale)
         val count = IntArray(dstLen)
         val offset = IntArray(dstLen)
         val list = ArrayList<Float>(dstLen * (2 * ceil(support).toInt() + 2))
@@ -29,8 +42,8 @@ object Resampler {
             val ws = ArrayList<Pair<Int, Double>>()
             var sum = 0.0
             for (x in lo..hi) {
-                val w = 1.0 - abs(x - center) / support
-                if (w <= 0.0) continue
+                val w = weight((x - center) / stretch)
+                if (w == 0.0) continue
                 val cx = x.coerceIn(0, srcLen - 1)
                 ws.add(cx to w)
                 sum += w
@@ -105,15 +118,15 @@ object Resampler {
                     g += w * tmp[i + 2]
                     b += w * tmp[i + 3]
                 }
-                val ai = min(255, a.roundToInt())
+                val ai = a.roundToInt().coerceIn(0, 255)
                 out[dy * dw + dx] = if (ai <= 0 || a <= 0f) {
                     0
                 } else {
                     // r, g, b = suma de (alpha * color01); color255 = 255 * r / a.
                     val k = 255f / a
-                    val ri = min(255, (r * k).roundToInt())
-                    val gi = min(255, (g * k).roundToInt())
-                    val bi = min(255, (b * k).roundToInt())
+                    val ri = (r * k).roundToInt().coerceIn(0, 255)
+                    val gi = (g * k).roundToInt().coerceIn(0, 255)
+                    val bi = (b * k).roundToInt().coerceIn(0, 255)
                     (ai shl 24) or (ri shl 16) or (gi shl 8) or bi
                 }
             }

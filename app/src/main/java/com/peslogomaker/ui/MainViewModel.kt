@@ -3,7 +3,6 @@ package com.peslogomaker.ui
 import android.app.Application
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -15,7 +14,6 @@ import androidx.lifecycle.viewModelScope
 import com.peslogomaker.core.ArgbImage
 import com.peslogomaker.core.LogoRenderer
 import com.peslogomaker.core.LogoSettings
-import com.peslogomaker.core.LogoSizes
 import com.peslogomaker.core.PngWriter
 import com.peslogomaker.core.ReleaseInfo
 import com.peslogomaker.core.RenderedLogo
@@ -136,14 +134,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // --- Exportar ---
 
-    /** Genera los seis tamaños y los guarda en una carpeta nueva dentro de [tree]. */
-    fun exportTo(tree: Uri) {
+    /** Nombre de archivo propuesto para el tamaño elegido. */
+    fun suggestedFileName(): String = "${sanitize(baseName)}_$previewSize.png"
+
+    /** Genera el tamaño elegido y lo guarda en [target], un archivo creado con el selector del sistema. */
+    fun exportTo(target: Uri) {
         val src = source ?: return
         val s = settings
-        val name = sanitize(baseName)
+        val size = previewSize
         viewModelScope.launch {
             export = ExportState.Working
-            val result = withContext(Dispatchers.IO) { runCatching { doExport(tree, src, s, name) } }
+            val result = withContext(Dispatchers.IO) { runCatching { doExport(target, src, s, size) } }
             export = result.fold(
                 onSuccess = { ExportState.Done(it) },
                 onFailure = { ExportState.Failed(it.message ?: "error al guardar") },
@@ -151,21 +152,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun doExport(tree: Uri, src: ArgbImage, s: LogoSettings, name: String): String {
+    private fun doExport(target: Uri, src: ArgbImage, s: LogoSettings, size: Int): String {
         val cr = getApplication<Application>().contentResolver
-        val root = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        val dir = DocumentsContract.createDocument(cr, root, DocumentsContract.Document.MIME_TYPE_DIR, name)
-            ?: error("no se pudo crear la carpeta")
-        val report = StringBuilder()
-        for (size in LogoSizes.ALL) {
-            val r = LogoRenderer.render(src, size, s)
-            val png = PngWriter.write(r.indexed)
-            val file = DocumentsContract.createDocument(cr, dir, "image/png", "${name}_${size}.png")
-                ?: error("no se pudo crear ${name}_$size.png")
-            cr.openOutputStream(file, "wt").use { out -> out?.write(png) ?: error("no se pudo escribir ${name}_$size.png") }
-            report.append("${size}×$size · ${r.indexed.opaqueColors} colores (máx. ${r.colorLimit}) · ${png.size} B\n")
-        }
-        return "Guardado en la carpeta «$name»:\n$report".trimEnd()
+        val r = LogoRenderer.render(src, size, s)
+        val png = PngWriter.write(r.indexed)
+        cr.openOutputStream(target, "wt").use { out -> out?.write(png) ?: error("no se pudo escribir el archivo") }
+        return "Guardado ${size}×$size · ${r.indexed.opaqueColors} colores (máx. ${r.colorLimit}) · ${png.size} B"
     }
 
     // --- Actualizaciones ---

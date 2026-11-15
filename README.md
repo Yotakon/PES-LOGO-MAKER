@@ -3,14 +3,14 @@
 App en Kotlin (Jetpack Compose) para crear emblemas y logos para PES sin estirar la imagen y teniendo en cuenta el
 estiramiento del HUD. Genera PNG indexados que PES Fan Editor acepta para meterlos en el option file.
 
-Esta rama contiene solo esta app.
+Esta rama (`PES-Logos`) contiene solo esta app. Licencia Apache 2.0 (`LICENSE`, `NOTICE`).
 
 ## Qué hace
 
 1. Eliges una imagen (PNG, JPG, WebP…).
 2. Ajustas el logo: estiramiento del HUD, ajuste, fondo, margen y colores.
 3. Ves el resultado exacto del PNG (con la paleta ya reducida) y cómo quedaría estirado por el HUD.
-4. Guardas los seis tamaños en una carpeta: `nombre_512.png`, `_256`, `_128`, `_64`, `_32`, `_16`.
+4. Guardas **solo el tamaño marcado** (512, 256, 128, 64, 32 o 16) como `nombre_<tamaño>.png`, en el archivo que elijas con el selector del sistema.
 
 ### Sin estiramiento
 
@@ -40,17 +40,20 @@ GIF **indexados**:
 - PNG de paleta; 4 bits por píxel con 16 colores o menos, 8 bits si no.
 - Transparencia: solo el índice 0 (entrada de paleta con alfa 0). Si la imagen no tiene transparencia, se usan todos
   los colores.
-- Reducción de colores por corte de mediana, con tramado opcional.
+- Reducción de colores por corte de mediana y refinado k-means ponderado por población, con tramado opcional.
+- Reescalado bicúbico (Catmull-Rom) sobre canales premultiplicados. Medido frente a un dibujo vectorial de referencia, la
+  versión 1.1.0 baja el error medio de 5,08 a 4,45 (0-255 por canal); con 16 colores baja entre 9 % y 21 %. A 64×64 y 128
+  colores el error ya está en el mínimo que permite la transparencia de 1 bit del formato.
 
 La app no escribe en el option file: genera los PNG y los importas con PES Fan Editor (pestaña Emblems / Logos).
 
 ## Actualización automática
 
-Al abrirse, la app consulta las publicaciones de este repositorio (incluidas las prerelease) y busca una con tag
-`pes-logo-maker-v<versión>` más nueva que la instalada. Si la hay, muestra las notas y el botón **Actualizar**:
+El botón de la flecha (arriba a la derecha) abre el diálogo de actualización. Al abrirse, la app consulta las publicaciones de este repositorio (incluidas las prerelease) y busca una con tag
+`pes-logo-maker-v<versión>` más nueva que la instalada. Si la hay, aparece un punto rojo sobre la flecha; el diálogo muestra las notas y el botón **Actualizar**:
 descarga el APK, comprueba el MD5 de `md5.txt`, comprueba que la firma coincide con la de la app instalada y lo manda
 a una sesión de instalación de Android. Android pide permiso la primera vez ("instalar apps desconocidas" para esta
-app) y confirma la instalación. El botón "Buscar actualización" lo repite a mano.
+app) y confirma la instalación. Tocar la flecha vuelve a buscar a mano.
 
 ## Firma
 
@@ -74,9 +77,13 @@ Para publicar una versión nueva (las publicaciones salen como prerelease desde 
 1. Sube `versionCode` y `versionName` en `app/build.gradle.kts`.
 2. Compila y copia el APK a `apk/PESLogoMaker-<versión>.apk` (borra el anterior).
 3. Edita `apk/release.env` (`TAG="pes-logo-maker-v<versión>"`, `TITLE`) y `apk/NOTAS.md`.
-4. Haz push a esta rama. El workflow crea la publicación con el APK y `md5.txt`.
+4. Haz push a la rama `PES-Logos`. El workflow crea la publicación con el APK y `md5.txt`.
 
 ## Estructura
 
 - `core/`: Kotlin puro, sin Android. Reescalado, reducción de colores, escritor de PNG indexado, comparación de versiones.
 - `app/`: interfaz Compose, exportación (selector de carpetas del sistema) y actualizador (`update/`).
+
+## Licencia
+
+Apache License 2.0. Texto completo en `LICENSE`; el aviso de copyright está en `NOTICE`.

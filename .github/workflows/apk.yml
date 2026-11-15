@@ -2,7 +2,7 @@ name: Publicar APK
 
 on:
   push:
-    branches: [app-pes-logo-maker]
+    branches: [PES-Logos]
     paths:
       - 'apk/**'
       - '.github/workflows/apk.yml'

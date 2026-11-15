@@ -52,7 +52,7 @@ object Quantizer {
             // Cabe exacto: más frecuentes primero.
             colorArr.indices.sortedByDescending { countArr[it] }.map { colorArr[it] }.toIntArray()
         } else {
-            medianCut(colorArr, countArr, limit)
+            refine(colorArr, countArr, medianCut(colorArr, countArr, limit))
         }
 
         val palette = if (hasTransparent) intArrayOf(0) + colorPalette else colorPalette
@@ -132,6 +132,45 @@ object Quantizer {
             }
         }
     }
+
+    /**
+     * Mejora la paleta del corte por mediana con iteraciones de k-means ponderado por población: cada color se
+     * asigna a su entrada más cercana y cada entrada pasa a ser la media de los suyos. Baja el error de color,
+     * sobre todo con pocos colores. El número de iteraciones se limita para no tardar con imágenes grandes.
+     */
+    private fun refine(colors: IntArray, counts: IntArray, start: IntArray): IntArray {
+        val k = start.size
+        val work = colors.size.toLong() * k
+        val iterations = (60_000_000L / max(1L, work)).coerceIn(0L, KMEANS_ITERATIONS.toLong()).toInt()
+        if (iterations == 0) return start
+        val pr = IntArray(k) { (start[it] shr 16) and 0xFF }.let { a -> DoubleArray(k) { a[it].toDouble() } }
+        val pg = DoubleArray(k) { ((start[it] shr 8) and 0xFF).toDouble() }
+        val pb = DoubleArray(k) { (start[it] and 0xFF).toDouble() }
+        val assign = IntArray(colors.size) { -1 }
+        repeat(iterations) {
+            val sr = DoubleArray(k); val sg = DoubleArray(k); val sb = DoubleArray(k); val sw = DoubleArray(k)
+            var changed = false
+            for (i in colors.indices) {
+                val c = colors[i]
+                val r = ((c shr 16) and 0xFF).toDouble(); val g = ((c shr 8) and 0xFF).toDouble(); val b = (c and 0xFF).toDouble()
+                var best = 0
+                var bestD = Double.MAX_VALUE
+                for (j in 0 until k) {
+                    val dr = pr[j] - r; val dg = pg[j] - g; val db = pb[j] - b
+                    val d = WR * dr * dr + WG * dg * dg + WB * db * db
+                    if (d < bestD) { bestD = d; best = j }
+                }
+                if (assign[i] != best) { assign[i] = best; changed = true }
+                val w = counts[i].toDouble()
+                sr[best] += w * r; sg[best] += w * g; sb[best] += w * b; sw[best] += w
+            }
+            if (!changed) return@repeat
+            for (j in 0 until k) if (sw[j] > 0) { pr[j] = sr[j] / sw[j]; pg[j] = sg[j] / sw[j]; pb[j] = sb[j] / sw[j] }
+        }
+        return IntArray(k) { (pr[it].roundToInt() shl 16) or (pg[it].roundToInt() shl 8) or pb[it].roundToInt() }
+    }
+
+    private const val KMEANS_ITERATIONS = 8
 
     private class Box(val idx: IntArray, var sse: Double = -1.0)
 

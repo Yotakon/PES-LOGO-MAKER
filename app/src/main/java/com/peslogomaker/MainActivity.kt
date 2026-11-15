@@ -31,14 +31,14 @@ class MainActivity : ComponentActivity() {
                     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
                         if (uri != null) vm.loadImage(uri)
                     }
-                    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+                    val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
                         if (uri != null) vm.exportTo(uri)
                     }
                     LaunchedEffect(Unit) { vm.checkOnStart() }
                     MainScreen(
                         vm = vm,
                         onPickImage = { pickImage.launch("image/*") },
-                        onPickFolder = { pickFolder.launch(null) },
+                        onSave = { saveFile.launch(vm.suggestedFileName()) },
                     )
                 }
             }
