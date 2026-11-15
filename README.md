@@ -42,7 +42,7 @@ GIF **indexados**:
   los colores.
 - Reducción de colores por corte de mediana y refinado k-means ponderado por población, con tramado opcional.
 - Reescalado bicúbico (Catmull-Rom) sobre canales premultiplicados. Medido frente a un dibujo vectorial de referencia, la
-  versión 1.1.0 baja el error medio de 5,08 a 4,45 (0-255 por canal); con 16 colores baja entre 9 % y 21 %. A 64×64 y 128
+  versión 1.1.0 baja el error medio de 5,08 a 4,45 (0-255 por canal); con 16 colores baja entre 9 % y 21 %. En el emblema de prueba a 64×64 y 128
   colores el error ya está en el mínimo que permite la transparencia de 1 bit del formato.
 
 La app no escribe en el option file: genera los PNG y los importas con PES Fan Editor (pestaña Emblems / Logos).
