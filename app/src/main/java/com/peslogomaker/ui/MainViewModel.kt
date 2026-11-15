@@ -2,7 +2,9 @@ package com.peslogomaker.ui
 
 import android.app.Application
 import android.graphics.BitmapFactory
+import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -16,8 +18,12 @@ import com.peslogomaker.core.LogoRenderer
 import com.peslogomaker.core.LogoSettings
 import com.peslogomaker.core.PngWriter
 import com.peslogomaker.core.RenderedLogo
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
@@ -26,10 +32,17 @@ import kotlin.math.max
 
 sealed interface ExportState {
     data object Idle : ExportState
-    data object Working : ExportState
+    /** [total] > 0 cuando se procesa una carpeta: [done] imágenes de [total]. */
+    data class Working(val done: Int = 0, val total: Int = 0) : ExportState
     data class Done(val message: String) : ExportState
     data class Failed(val message: String) : ExportState
 }
+
+/** Una imagen de la carpeta elegida. */
+data class ImageEntry(val uri: Uri, val name: String)
+
+/** Carpeta de origen elegida para procesar todas sus imágenes. */
+data class FolderInput(val name: String, val images: List<ImageEntry>)
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -38,6 +51,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var sourceLabel by mutableStateOf("")
         private set
     var loadError by mutableStateOf<String?>(null)
+        private set
+
+    /** Si no es null, "Guardar" procesa todas las imágenes de esta carpeta en lugar de la imagen suelta. */
+    var folder by mutableStateOf<FolderInput?>(null)
         private set
 
     var settings by mutableStateOf(LogoSettings())
@@ -70,6 +87,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private var batchJob: Job? = null
+    private var batchDone = 0
+
     init {
         startPreviewLoop()
     }
@@ -81,6 +101,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             loadError = null
             val result = withContext(Dispatchers.IO) { runCatching { decode(uri) } }
             result.onSuccess { (img, name) ->
+                folder = null
                 source = img
                 sourceLabel = "$name (${img.width}×${img.height})"
                 baseName = sanitize(name.substringBeforeLast('.'))
@@ -114,6 +135,69 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return img to name
     }
 
+    // --- Carpeta de origen ---
+
+    /** Lee las imágenes de [tree] (sin subcarpetas) y usa la primera que se pueda abrir como vista previa. */
+    fun loadFolder(tree: Uri) {
+        viewModelScope.launch {
+            loadError = null
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val input = scanFolder(tree)
+                    var first: Pair<ArgbImage, ImageEntry>? = null
+                    for (entry in input.images) {
+                        val img = runCatching { decode(entry.uri).first }.getOrNull()
+                        if (img != null) { first = img to entry; break }
+                    }
+                    if (first == null) error("ninguna imagen de la carpeta se pudo abrir")
+                    Triple(input, first.first, first.second)
+                }
+            }
+            result.onSuccess { (input, img, entry) ->
+                folder = input
+                source = img
+                sourceLabel = "Carpeta «${input.name}»: ${input.images.size} imágenes (vista previa con ${entry.name})"
+                export = ExportState.Idle
+            }.onFailure {
+                loadError = "No se pudo usar la carpeta: ${it.message ?: "error desconocido"}"
+            }
+        }
+    }
+
+    private fun scanFolder(tree: Uri): FolderInput {
+        val cr = getApplication<Application>().contentResolver
+        try {
+            cr.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (_: Exception) {
+            // Sin permiso persistente la carpeta sirve mientras la app siga abierta.
+        }
+        val rootId = DocumentsContract.getTreeDocumentId(tree)
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, rootId)
+        val images = ArrayList<ImageEntry>()
+        val columns = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE,
+        )
+        cr.query(children, columns, null, null, null)?.use { c ->
+            while (c.moveToNext()) {
+                val id = c.getString(0) ?: continue
+                val name = c.getString(1) ?: continue
+                val mime = c.getString(2) ?: ""
+                if (mime == DocumentsContract.Document.MIME_TYPE_DIR) continue
+                val isImage = mime.startsWith("image/") || name.substringAfterLast('.', "").lowercase() in IMAGE_EXTENSIONS
+                if (isImage) images.add(ImageEntry(DocumentsContract.buildDocumentUriUsingTree(tree, id), name))
+            }
+        }
+        if (images.isEmpty()) error("la carpeta no tiene imágenes (PNG, JPG, WebP, BMP o GIF)")
+        images.sortBy { it.name.lowercase() }
+        val rootName = cr.query(
+            DocumentsContract.buildDocumentUriUsingTree(tree, rootId),
+            arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null,
+        )?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "carpeta"
+        return FolderInput(rootName, images)
+    }
+
     // --- Exportar ---
 
     /** Nombre de archivo propuesto para el tamaño elegido. */
@@ -125,7 +209,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val s = settings
         val size = previewSize
         viewModelScope.launch {
-            export = ExportState.Working
+            export = ExportState.Working()
             val result = withContext(Dispatchers.IO) { runCatching { doExport(target, src, s, size) } }
             export = result.fold(
                 onSuccess = { ExportState.Done(it) },
@@ -142,11 +226,74 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return "Guardado ${size}×$size · ${r.indexed.opaqueColors} colores (máx. ${r.colorLimit}) · ${png.size} B"
     }
 
+    /**
+     * Procesa todas las imágenes de la carpeta de origen con los ajustes actuales y guarda el tamaño elegido en
+     * [dest] como `nombre_<tamaño>.png`. Una imagen que falle no detiene a las demás.
+     */
+    fun exportFolderTo(dest: Uri) {
+        val input = folder ?: return
+        val s = settings
+        val size = previewSize
+        batchDone = 0
+        batchJob = viewModelScope.launch {
+            export = ExportState.Working(0, input.images.size)
+            try {
+                val message = withContext(Dispatchers.IO) { doBatch(dest, input, s, size) }
+                export = ExportState.Done(message)
+            } catch (e: CancellationException) {
+                export = ExportState.Done("Cancelado. Se guardaron $batchDone de ${input.images.size} imágenes.")
+                throw e
+            } catch (e: Exception) {
+                export = ExportState.Failed(e.message ?: "error al guardar")
+            }
+        }
+    }
+
+    fun cancelExport() {
+        batchJob?.cancel()
+    }
+
+    private suspend fun doBatch(dest: Uri, input: FolderInput, s: LogoSettings, size: Int): String {
+        val cr = getApplication<Application>().contentResolver
+        val parent = DocumentsContract.buildDocumentUriUsingTree(dest, DocumentsContract.getTreeDocumentId(dest))
+        val failures = ArrayList<String>()
+        var ok = 0
+        for ((i, entry) in input.images.withIndex()) {
+            currentCoroutineContext().ensureActive()
+            try {
+                val img = decode(entry.uri).first
+                val png = PngWriter.write(LogoRenderer.render(img, size, s).indexed)
+                val outName = "${sanitize(entry.name.substringBeforeLast('.'))}_$size.png"
+                val file = DocumentsContract.createDocument(cr, parent, "image/png", outName)
+                    ?: error("no se pudo crear $outName")
+                cr.openOutputStream(file, "wt").use { out -> out?.write(png) ?: error("no se pudo escribir $outName") }
+                ok++
+                batchDone = ok
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                failures.add("${entry.name}: ${e.message ?: "error"}")
+            }
+            export = ExportState.Working(i + 1, input.images.size)
+        }
+        if (ok == 0) error("No se pudo guardar ninguna imagen.\n" + failures.take(5).joinToString("\n"))
+        return buildString {
+            append("Listo: $ok de ${input.images.size} imágenes guardadas a ${size}×$size.")
+            if (failures.isNotEmpty()) {
+                append("\nNo se pudieron procesar ${failures.size}:\n")
+                append(failures.take(5).joinToString("\n"))
+                if (failures.size > 5) append("\n…")
+            }
+        }
+    }
+
     private fun sanitize(s: String): String =
         s.replace(Regex("[^A-Za-z0-9._-]+"), "_").trim('_', '.').take(48).ifEmpty { "logo" }
 
     companion object {
         /** Lado máximo al que se decodifica el origen: de sobra para 512 px y cabe en memoria. */
         const val MAX_SOURCE_SIDE = 1536
+
+        private val IMAGE_EXTENSIONS = setOf("png", "jpg", "jpeg", "webp", "bmp", "gif")
     }
 }

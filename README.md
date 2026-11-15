@@ -12,6 +12,21 @@ Este repositorio contiene solo esta app. Licencia Apache 2.0 (`LICENSE`, `NOTICE
 3. Ves el resultado exacto del PNG (con la paleta ya reducida) y cómo quedaría estirado por el HUD.
 4. Guardas **solo el tamaño marcado** (16, 32, 64, 128, 256 o 512) como `nombre_<tamaño>.png`, en el archivo que elijas con el selector del sistema.
 
+### Carpeta completa
+
+**Elegir carpeta** (debajo de *Elegir imagen*) procesa todas las imágenes de una carpeta de una vez:
+
+1. Eliges la carpeta de origen. La app usa las imágenes de esa carpeta (PNG, JPG, WebP, BMP y GIF; no entra en subcarpetas)
+   y enseña la primera como vista previa.
+2. Ajustas las opciones y el tamaño. Valen para todas las imágenes.
+3. Pulsas **Guardar** y eliges la carpeta de destino. Cada imagen se guarda como `nombre_<tamaño>.png` (por ejemplo
+   `escudo_64.png`). Se ve el progreso y se puede cancelar. Si una imagen falla, las demás siguen y el resultado lista
+   las que fallaron.
+
+Conviene elegir un destino distinto del origen: si el destino es la misma carpeta, una segunda pasada volvería a procesar
+los `_64.png` ya generados. Android no permite elegir algunas carpetas del sistema (la raíz de Descargas o
+`Android/data`).
+
 ### Sin estiramiento
 
 La imagen se escala con la misma proporción en horizontal y vertical y el sobrante queda transparente

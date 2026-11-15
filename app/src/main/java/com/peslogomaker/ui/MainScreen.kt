@@ -31,6 +31,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -73,20 +74,21 @@ private val Presets = listOf(
 fun MainScreen(
     vm: MainViewModel,
     onPickImage: () -> Unit,
+    onPickFolder: () -> Unit,
     onSave: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         if (maxWidth >= WIDE_BREAKPOINT) {
-            WideLayout(vm, onPickImage, onSave)
+            WideLayout(vm, onPickImage, onPickFolder, onSave)
         } else {
-            NarrowLayout(vm, onPickImage, onSave)
+            NarrowLayout(vm, onPickImage, onPickFolder, onSave)
         }
     }
 }
 
 /** Vertical: todo en una columna con desplazamiento. */
 @Composable
-private fun NarrowLayout(vm: MainViewModel, onPickImage: () -> Unit, onSave: () -> Unit) {
+private fun NarrowLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolder: () -> Unit, onSave: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
@@ -95,7 +97,7 @@ private fun NarrowLayout(vm: MainViewModel, onPickImage: () -> Unit, onSave: () 
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Header()
-        PickImage(vm, onPickImage)
+        PickImage(vm, onPickImage, onPickFolder)
         HudSection(vm)
         FitSection(vm)
         FilterSection(vm)
@@ -110,7 +112,7 @@ private fun NarrowLayout(vm: MainViewModel, onPickImage: () -> Unit, onSave: () 
  * A la izquierda los ajustes y a la derecha la vista previa y el guardado, para ver el resultado mientras se ajusta.
  */
 @Composable
-private fun WideLayout(vm: MainViewModel, onPickImage: () -> Unit, onSave: () -> Unit) {
+private fun WideLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolder: () -> Unit, onSave: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Header()
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -118,7 +120,7 @@ private fun WideLayout(vm: MainViewModel, onPickImage: () -> Unit, onSave: () ->
                 Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                PickImage(vm, onPickImage)
+                PickImage(vm, onPickImage, onPickFolder)
                 HudSection(vm)
                 FitSection(vm)
                 FilterSection(vm)
@@ -147,9 +149,10 @@ private fun Header() {
 }
 
 @Composable
-private fun PickImage(vm: MainViewModel, onPickImage: () -> Unit) {
+private fun PickImage(vm: MainViewModel, onPickImage: () -> Unit, onPickFolder: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Button(onClick = onPickImage, Modifier.fillMaxWidth()) { Text("Elegir imagen") }
+        OutlinedButton(onClick = onPickFolder, Modifier.fillMaxWidth()) { Text("Elegir carpeta") }
         vm.loadError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (vm.sourceLabel.isNotEmpty()) Text("Origen: ${vm.sourceLabel}", style = MaterialTheme.typography.bodySmall)
     }
@@ -265,24 +268,42 @@ private fun PreviewSection(vm: MainViewModel, side: Dp) {
 
 @Composable
 private fun SaveSection(vm: MainViewModel, onSave: () -> Unit) {
+    val folder = vm.folder
+    val working = vm.export as? ExportState.Working
     Section("Guardar") {
-        OutlinedTextField(
-            value = vm.baseName,
-            onValueChange = { vm.baseName = it },
-            label = { Text("Nombre") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (folder == null) {
+            OutlinedTextField(
+                value = vm.baseName,
+                onValueChange = { vm.baseName = it },
+                label = { Text("Nombre") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else {
+            Text(
+                "Se procesarán las ${folder.images.size} imágenes de «${folder.name}» y se guardarán como nombre_${vm.previewSize}.png. " +
+                    "Al pulsar Guardar eliges la carpeta de destino.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
         Button(
             onClick = onSave,
-            enabled = vm.source != null && vm.export !is ExportState.Working,
+            enabled = vm.source != null && working == null,
             modifier = Modifier.fillMaxWidth(),
         ) { Text("Guardar") }
+        if (working != null) {
+            if (working.total > 0) {
+                LinearProgressIndicator(progress = { working.done.toFloat() / working.total }, modifier = Modifier.fillMaxWidth())
+                Text("Procesando ${working.done} de ${working.total}", style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick = vm::cancelExport, Modifier.fillMaxWidth()) { Text("Cancelar") }
+            } else {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+        }
         when (val e = vm.export) {
-            is ExportState.Working -> LinearProgressIndicator(Modifier.fillMaxWidth())
             is ExportState.Done -> Text(e.message, style = MaterialTheme.typography.bodySmall)
             is ExportState.Failed -> Text(e.message, color = MaterialTheme.colorScheme.error)
-            ExportState.Idle -> {}
+            else -> {}
         }
     }
 }

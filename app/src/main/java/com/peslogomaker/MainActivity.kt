@@ -33,10 +33,18 @@ class MainActivity : ComponentActivity() {
                     val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
                         if (uri != null) vm.exportTo(uri)
                     }
+                    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+                        if (uri != null) vm.loadFolder(uri)
+                    }
+                    val pickDestination = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+                        if (uri != null) vm.exportFolderTo(uri)
+                    }
                     MainScreen(
                         vm = vm,
                         onPickImage = { pickImage.launch("image/*") },
-                        onSave = { saveFile.launch(vm.suggestedFileName()) },
+                        onPickFolder = { pickFolder.launch(null) },
+                        // Con carpeta de origen se pide la carpeta de destino; con imagen suelta, el archivo.
+                        onSave = { if (vm.folder != null) pickDestination.launch(null) else saveFile.launch(vm.suggestedFileName()) },
                     )
                 }
             }
