@@ -2,3 +2,6 @@ PES Logo Maker
 Copyright 2026 Yotakon
 
 Licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+Incluye iconos de Material Icons (Google), con licencia Apache 2.0:
+brocha, paleta, sol y luna (app/src/main/res/drawable/ic_*.xml).

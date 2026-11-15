@@ -2,6 +2,7 @@ package com.peslogomaker.ui
 
 import android.app.Application
 import android.graphics.BitmapFactory
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -69,6 +70,37 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     var export by mutableStateOf<ExportState>(ExportState.Idle)
         private set
+
+    // --- Tema (se guarda en el móvil) ---
+
+    private val prefs = app.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
+
+    /** true = oscuro, false = claro, null = el del sistema (hasta que se pulse el sol o la luna). */
+    var darkOverride by mutableStateOf<Boolean?>(if (prefs.contains(KEY_DARK)) prefs.getBoolean(KEY_DARK, false) else null)
+        private set
+
+    /** Por defecto Material You. En Android 11 o anterior se usa el color sólido guardado. */
+    var themeMode by mutableStateOf(if (prefs.getString(KEY_MODE, null) == "solid") ThemeMode.SOLID else ThemeMode.DYNAMIC)
+        private set
+
+    var solidIndex by mutableIntStateOf(prefs.getInt(KEY_SOLID, 0).coerceIn(0, RainbowColors.lastIndex))
+        private set
+
+    /** Cambia entre claro y oscuro a partir del aspecto que se ve ahora ([currentlyDark]). */
+    fun toggleDark(currentlyDark: Boolean) {
+        darkOverride = !currentlyDark
+        prefs.edit().putBoolean(KEY_DARK, !currentlyDark).apply()
+    }
+
+    fun chooseThemeMode(mode: ThemeMode) {
+        themeMode = mode
+        prefs.edit().putString(KEY_MODE, if (mode == ThemeMode.SOLID) "solid" else "dynamic").apply()
+    }
+
+    fun setSolidColor(index: Int) {
+        solidIndex = index.coerceIn(0, RainbowColors.lastIndex)
+        prefs.edit().putInt(KEY_SOLID, solidIndex).apply()
+    }
 
     @OptIn(FlowPreview::class)
     private fun startPreviewLoop() {
@@ -293,6 +325,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     companion object {
         /** Lado máximo al que se decodifica el origen: de sobra para 512 px y cabe en memoria. */
         const val MAX_SOURCE_SIDE = 1536
+
+        private const val KEY_DARK = "oscuro"
+        private const val KEY_MODE = "modo_tema"
+        private const val KEY_SOLID = "color_solido"
 
         private val IMAGE_EXTENSIONS = setOf("png", "jpg", "jpeg", "webp", "bmp", "gif")
     }

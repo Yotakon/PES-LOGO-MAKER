@@ -3,9 +3,11 @@
 package com.peslogomaker.ui
 
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,11 +26,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -37,7 +44,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,12 +59,14 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.peslogomaker.R
 import com.peslogomaker.core.LogoSizes
 import com.peslogomaker.core.RenderedLogo
 import com.peslogomaker.core.ResizeFilter
@@ -96,7 +108,7 @@ private fun NarrowLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolde
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Header()
+        Header(vm)
         PickImage(vm, onPickImage, onPickFolder)
         HudSection(vm)
         FitSection(vm)
@@ -114,7 +126,7 @@ private fun NarrowLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolde
 @Composable
 private fun WideLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolder: () -> Unit, onSave: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header()
+        Header(vm)
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(
                 Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
@@ -138,13 +150,94 @@ private fun WideLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolder:
 }
 
 @Composable
-private fun Header() {
+private fun Header(vm: MainViewModel) {
+    val dark = vm.darkOverride ?: isSystemInDarkTheme()
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("PES Logo Maker", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "PES Logo Maker",
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            ThemeControls(vm, dark)
+        }
         Text(
             "Emblemas y logos en PNG indexado para PES Fan Editor, sin estirar y con el estiramiento del HUD compensado.",
             style = MaterialTheme.typography.bodyMedium,
         )
+    }
+}
+
+/**
+ * Esquina superior derecha, de izquierda a derecha: paleta (solo con colores sólidos), brocha (origen de los colores)
+ * y sol o luna (claro u oscuro). El icono de sol o luna muestra el modo al que se pasa al pulsarlo.
+ */
+@Composable
+private fun ThemeControls(vm: MainViewModel, dark: Boolean) {
+    var brushMenu by remember { mutableStateOf(false) }
+    var paletteMenu by remember { mutableStateOf(false) }
+    val dynamicSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val solid = vm.themeMode == ThemeMode.SOLID || !dynamicSupported
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (vm.themeMode == ThemeMode.SOLID) {
+            Box {
+                IconButton(onClick = { paletteMenu = true }) {
+                    Icon(painterResource(R.drawable.ic_palette), contentDescription = "Elegir color")
+                }
+                DropdownMenu(expanded = paletteMenu, onDismissRequest = { paletteMenu = false }) {
+                    RainbowColors.forEachIndexed { i, c ->
+                        DropdownMenuItem(
+                            text = { Text(c.name) },
+                            leadingIcon = {
+                                Box(
+                                    Modifier
+                                        .size(22.dp)
+                                        .background(c.color, CircleShape)
+                                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                                )
+                            },
+                            trailingIcon = { if (i == vm.solidIndex) Text("✓") },
+                            onClick = {
+                                vm.setSolidColor(i)
+                                paletteMenu = false
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        Box {
+            IconButton(onClick = { brushMenu = true }) {
+                Icon(painterResource(R.drawable.ic_brush), contentDescription = "Tema de la app")
+            }
+            DropdownMenu(expanded = brushMenu, onDismissRequest = { brushMenu = false }) {
+                DropdownMenuItem(
+                    text = { Text(if (dynamicSupported) "Material You (colores del móvil)" else "Material You (requiere Android 12)") },
+                    enabled = dynamicSupported,
+                    trailingIcon = { if (!solid) Text("✓") },
+                    onClick = {
+                        vm.chooseThemeMode(ThemeMode.DYNAMIC)
+                        brushMenu = false
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Colores sólidos") },
+                    trailingIcon = { if (solid) Text("✓") },
+                    onClick = {
+                        vm.chooseThemeMode(ThemeMode.SOLID)
+                        brushMenu = false
+                    },
+                )
+            }
+        }
+        IconButton(onClick = { vm.toggleDark(dark) }) {
+            Icon(
+                painterResource(if (dark) R.drawable.ic_light_mode else R.drawable.ic_dark_mode),
+                contentDescription = if (dark) "Cambiar a modo claro" else "Cambiar a modo oscuro",
+            )
+        }
     }
 }
 

@@ -12,6 +12,21 @@ Este repositorio contiene solo esta app. Licencia Apache 2.0 (`LICENSE`, `NOTICE
 3. Ves el resultado exacto del PNG (con la paleta ya reducida) y cómo quedaría estirado por el HUD.
 4. Guardas **solo el tamaño marcado** (16, 32, 64, 128, 256 o 512) como `nombre_<tamaño>.png`, en el archivo que elijas con el selector del sistema.
 
+### Tema de la app
+
+En la esquina superior derecha, de izquierda a derecha:
+
+- **Paleta** (solo con colores sólidos): abre la lista de colores del arcoíris (rojo, naranja, amarillo, verde, celeste, azul
+  y violeta).
+- **Brocha**: elige de dónde salen los colores. **Material You** (por defecto) usa los colores del móvil y se adapta al
+  fondo de pantalla; requiere Android 12 o superior. **Colores sólidos** usa un color de la paleta. En Android 11 o
+  anterior, Material You no está disponible y se usa el color sólido (rojo por defecto).
+- **Sol o luna**: pasa entre modo claro y oscuro. El icono muestra el modo al que se cambia. Hasta que lo pulses, la app
+  sigue el modo del sistema.
+
+La elección se guarda en el móvil. Los colores sólidos se calculan con contraste suficiente para leer el texto (mínimo
+4,5:1 en las combinaciones de color y modo).
+
 ### Carpeta completa
 
 **Elegir carpeta** (debajo de *Elegir imagen*) procesa todas las imágenes de una carpeta de una vez:
