@@ -10,7 +10,7 @@ Este repositorio contiene solo esta app. Licencia Apache 2.0 (`LICENSE`, `NOTICE
 1. Eliges una imagen (PNG, JPG, WebP…).
 2. Ajustas el logo: estiramiento del HUD, ajuste, fondo, margen y colores.
 3. Ves el resultado exacto del PNG (con la paleta ya reducida) y cómo quedaría estirado por el HUD.
-4. Guardas **solo el tamaño marcado** (512, 256, 128, 64, 32 o 16) como `nombre_<tamaño>.png`, en el archivo que elijas con el selector del sistema.
+4. Guardas **solo el tamaño marcado** (16, 32, 64, 128, 256 o 512) como `nombre_<tamaño>.png`, en el archivo que elijas con el selector del sistema.
 
 ### Sin estiramiento
 

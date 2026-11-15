@@ -244,7 +244,8 @@ private fun ColorsSection(vm: MainViewModel) {
 @Composable
 private fun PreviewSection(vm: MainViewModel, side: Dp) {
     Section("Tamaño y vista previa") {
-        OptionRow(LogoSizes.ALL.map { "$it" }, LogoSizes.ALL.indexOf(vm.previewSize), gap = 6.dp) { vm.previewSize = LogoSizes.ALL[it] }
+        val sizes = LogoSizes.ALL.sorted() // de menor a mayor, de izquierda a derecha
+        OptionRow(sizes.map { "$it" }, sizes.indexOf(vm.previewSize), gap = 6.dp) { vm.previewSize = sizes[it] }
         Text("Se guarda el tamaño que dejes marcado.", style = MaterialTheme.typography.bodySmall)
         val p = vm.preview
         if (p == null) {
