@@ -76,6 +76,9 @@ import kotlin.math.abs
 /** A partir de este ancho (horizontal o tableta) las opciones y la vista previa van en dos columnas. */
 private val WIDE_BREAKPOINT = 600.dp
 
+/** Lado de los botones de tema: 40 dp para que los tres quepan junto al título incluso en pantallas estrechas. */
+private val ICON_BUTTON = 40.dp
+
 private val Presets = listOf(
     "Ninguno" to 1.0,
     "16:9" to LogoSizes.STRETCH_16_9,
@@ -152,13 +155,17 @@ private fun WideLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolder:
 @Composable
 private fun Header(vm: MainViewModel) {
     val dark = vm.darkOverride ?: isSystemInDarkTheme()
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Título y controles en la misma línea: el título toma el espacio que sobra, los iconos van pegados a la derecha.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "PES Logo Maker",
                 Modifier.weight(1f),
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
             )
             ThemeControls(vm, dark)
         }
@@ -180,10 +187,10 @@ private fun ThemeControls(vm: MainViewModel, dark: Boolean) {
     val dynamicSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val solid = vm.themeMode == ThemeMode.SOLID || !dynamicSupported
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
         if (vm.themeMode == ThemeMode.SOLID) {
             Box {
-                IconButton(onClick = { paletteMenu = true }) {
+                IconButton(onClick = { paletteMenu = true }, Modifier.size(ICON_BUTTON)) {
                     Icon(painterResource(R.drawable.ic_palette), contentDescription = "Elegir color")
                 }
                 DropdownMenu(expanded = paletteMenu, onDismissRequest = { paletteMenu = false }) {
@@ -209,7 +216,7 @@ private fun ThemeControls(vm: MainViewModel, dark: Boolean) {
             }
         }
         Box {
-            IconButton(onClick = { brushMenu = true }) {
+            IconButton(onClick = { brushMenu = true }, Modifier.size(ICON_BUTTON)) {
                 Icon(painterResource(R.drawable.ic_brush), contentDescription = "Tema de la app")
             }
             DropdownMenu(expanded = brushMenu, onDismissRequest = { brushMenu = false }) {
@@ -232,7 +239,7 @@ private fun ThemeControls(vm: MainViewModel, dark: Boolean) {
                 )
             }
         }
-        IconButton(onClick = { vm.toggleDark(dark) }) {
+        IconButton(onClick = { vm.toggleDark(dark) }, Modifier.size(ICON_BUTTON)) {
             Icon(
                 painterResource(if (dark) R.drawable.ic_light_mode else R.drawable.ic_dark_mode),
                 contentDescription = if (dark) "Cambiar a modo claro" else "Cambiar a modo oscuro",
