@@ -15,9 +15,7 @@ import com.peslogomaker.core.ArgbImage
 import com.peslogomaker.core.LogoRenderer
 import com.peslogomaker.core.LogoSettings
 import com.peslogomaker.core.PngWriter
-import com.peslogomaker.core.ReleaseInfo
 import com.peslogomaker.core.RenderedLogo
-import com.peslogomaker.update.Updater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collectLatest
@@ -25,16 +23,6 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.max
-
-sealed interface UpdateState {
-    data object Idle : UpdateState
-    data object Checking : UpdateState
-    data object UpToDate : UpdateState
-    data class Available(val info: ReleaseInfo, val hint: String? = null) : UpdateState
-    data class Downloading(val info: ReleaseInfo, val progress: Float) : UpdateState
-    data object Installing : UpdateState
-    data class Failed(val message: String) : UpdateState
-}
 
 sealed interface ExportState {
     data object Idle : ExportState
@@ -62,14 +50,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var rendering by mutableStateOf(false)
         private set
 
-    var update by mutableStateOf<UpdateState>(UpdateState.Idle)
-        private set
     var export by mutableStateOf<ExportState>(ExportState.Idle)
         private set
 
-    val versionName: String = runCatching { Updater.currentVersion(app) }.getOrDefault("?")
-
-    private var checkedOnStart = false
+    val versionName: String = runCatching {
+        app.packageManager.getPackageInfo(app.packageName, 0).versionName
+    }.getOrNull() ?: "?"
 
     @OptIn(FlowPreview::class)
     private fun startPreviewLoop() {
@@ -158,54 +144,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val png = PngWriter.write(r.indexed)
         cr.openOutputStream(target, "wt").use { out -> out?.write(png) ?: error("no se pudo escribir el archivo") }
         return "Guardado ${size}×$size · ${r.indexed.opaqueColors} colores (máx. ${r.colorLimit}) · ${png.size} B"
-    }
-
-    // --- Actualizaciones ---
-
-    /** Una sola búsqueda automática por arranque. */
-    fun checkOnStart() {
-        if (checkedOnStart) return
-        checkedOnStart = true
-        checkUpdate()
-    }
-
-    fun checkUpdate() {
-        if (update is UpdateState.Checking || update is UpdateState.Downloading || update is UpdateState.Installing) return
-        update = UpdateState.Checking
-        viewModelScope.launch {
-            update = withContext(Dispatchers.IO) {
-                runCatching { Updater.findUpdate(getApplication()) }.fold(
-                    onSuccess = { if (it == null) UpdateState.UpToDate else UpdateState.Available(it) },
-                    onFailure = { UpdateState.Failed(it.message ?: "sin conexión") },
-                )
-            }
-        }
-    }
-
-    fun startUpdate() {
-        val info = (update as? UpdateState.Available)?.info ?: return
-        val app = getApplication<Application>()
-        if (!Updater.canInstall(app)) {
-            update = UpdateState.Available(
-                info,
-                "Android necesita tu permiso: activa «Permitir de esta fuente» en la pantalla que se abre y vuelve a pulsar Actualizar.",
-            )
-            Updater.openInstallPermissionSettings(app)
-            return
-        }
-        update = UpdateState.Downloading(info, 0f)
-        viewModelScope.launch {
-            update = withContext(Dispatchers.IO) {
-                runCatching {
-                    val file = Updater.download(app, info) { p -> update = UpdateState.Downloading(info, p) }
-                    Updater.verifyApk(app, file)
-                    Updater.install(app, file)
-                }.fold(
-                    onSuccess = { UpdateState.Installing },
-                    onFailure = { UpdateState.Failed(it.message ?: "error al actualizar") },
-                )
-            }
-        }
     }
 
     private fun sanitize(s: String): String =

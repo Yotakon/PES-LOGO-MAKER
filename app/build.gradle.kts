@@ -20,9 +20,9 @@ android {
         applicationId = "com.peslogomaker"
         minSdk = 26
         targetSdk = 35
-        // Cada publicación sube versionCode y versionName. El tag de GitHub es pes-logo-maker-v<versionName>.
-        versionCode = 2
-        versionName = "1.1.0"
+        // Cada publicación sube versionCode y versionName. El tag de la publicación es pes-logo-maker-v<versionName>.
+        versionCode = 3
+        versionName = "1.2.0"
     }
 
     signingConfigs {

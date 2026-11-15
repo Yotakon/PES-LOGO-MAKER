@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
 import com.peslogomaker.ui.MainScreen
 import com.peslogomaker.ui.MainViewModel
@@ -34,7 +33,6 @@ class MainActivity : ComponentActivity() {
                     val saveFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
                         if (uri != null) vm.exportTo(uri)
                     }
-                    LaunchedEffect(Unit) { vm.checkOnStart() }
                     MainScreen(
                         vm = vm,
                         onPickImage = { pickImage.launch("image/*") },

@@ -47,13 +47,12 @@ GIF **indexados**:
 
 La app no escribe en el option file: genera los PNG y los importas con PES Fan Editor (pestaña Emblems / Logos).
 
-## Actualización automática
+## Actualizar la app
 
-El botón de la flecha (arriba a la derecha) abre el diálogo de actualización. Al abrirse, la app consulta las publicaciones de `Yotakon/PES-PSP` (incluidas las prerelease; se cambia en `UpdateConfig`, en `app/src/main/java/com/peslogomaker/update/Updater.kt`) y busca una con tag
-`pes-logo-maker-v<versión>` más nueva que la instalada. Si la hay, aparece un punto rojo sobre la flecha; el diálogo muestra las notas y el botón **Actualizar**:
-descarga el APK, comprueba el MD5 de `md5.txt`, comprueba que la firma coincide con la de la app instalada y lo manda
-a una sesión de instalación de Android. Android pide permiso la primera vez ("instalar apps desconocidas" para esta
-app) y confirma la instalación. Tocar la flecha vuelve a buscar a mano.
+La app **no se actualiza sola**: no tiene permiso de internet ni de instalar aplicaciones. Para pasar a una versión
+nueva, descarga el APK de la sección **Releases** de este repositorio e instálalo encima de la versión anterior. Se
+conservan los ajustes mientras el APK esté firmado con la misma clave (ver "Firma"). Android puede pedirte permiso para
+instalar desde el navegador o el gestor de archivos que uses.
 
 ## Firma
 
@@ -72,7 +71,7 @@ Requiere JDK 17 y el SDK de Android (plataforma 35).
 ./gradlew :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk
 ```
 
-Para publicar una versión nueva (las publicaciones salen como prerelease desde el workflow `Publicar APK`, en este repositorio):
+Para publicar una versión nueva (salen como prerelease desde el workflow `Publicar APK`, en este repositorio):
 
 1. Sube `versionCode` y `versionName` en `app/build.gradle.kts`.
 2. Compila y copia el APK a `apk/PESLogoMaker-<versión>.apk` (borra el anterior).
@@ -81,8 +80,8 @@ Para publicar una versión nueva (las publicaciones salen como prerelease desde 
 
 ## Estructura
 
-- `core/`: Kotlin puro, sin Android. Reescalado, reducción de colores, escritor de PNG indexado, comparación de versiones.
-- `app/`: interfaz Compose, exportación (selector de carpetas del sistema) y actualizador (`update/`).
+- `core/`: Kotlin puro, sin Android. Reescalado, reducción de colores y escritor de PNG indexado.
+- `app/`: interfaz Compose y exportación (selector de archivos del sistema).
 
 ## Licencia
 

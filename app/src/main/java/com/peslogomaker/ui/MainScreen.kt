@@ -14,34 +14,24 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,11 +43,9 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.peslogomaker.R
 import com.peslogomaker.core.LogoSizes
 import com.peslogomaker.core.RenderedLogo
 import java.util.Locale
@@ -84,34 +72,7 @@ fun MainScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        var showUpdate by rememberSaveable { mutableStateOf(false) }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "PES Logo Maker",
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            IconButton(onClick = {
-                showUpdate = true
-                if (vm.update !is UpdateState.Available && vm.update !is UpdateState.Downloading && vm.update !is UpdateState.Installing) {
-                    vm.checkUpdate()
-                }
-            }) {
-                Box {
-                    Icon(painterResource(R.drawable.ic_update), contentDescription = "Buscar actualización")
-                    if (vm.update is UpdateState.Available) {
-                        Box(
-                            Modifier
-                                .size(10.dp)
-                                .align(Alignment.TopEnd)
-                                .background(MaterialTheme.colorScheme.error, CircleShape),
-                        )
-                    }
-                }
-            }
-        }
-        if (showUpdate) UpdateDialog(vm) { showUpdate = false }
+        Text("PES Logo Maker", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text(
             "Emblemas y logos en PNG indexado para PES Fan Editor, sin estirar y con el estiramiento del HUD compensado.",
             style = MaterialTheme.typography.bodyMedium,
@@ -269,53 +230,6 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
         Text(label, Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onChange)
     }
-}
-
-@Composable
-private fun UpdateDialog(vm: MainViewModel, onDismiss: () -> Unit) {
-    val u = vm.update
-    val busy = u is UpdateState.Downloading || u is UpdateState.Installing
-    AlertDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("Actualización") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                when (u) {
-                    UpdateState.Idle, UpdateState.Checking -> {
-                        Text("Buscando actualización…")
-                        LinearProgressIndicator(Modifier.fillMaxWidth())
-                    }
-                    UpdateState.UpToDate -> Text("Tienes la última versión (${vm.versionName}).")
-                    is UpdateState.Available -> {
-                        Text("Hay una versión nueva: ${u.info.title.ifBlank { u.info.tag }}", fontWeight = FontWeight.SemiBold)
-                        if (u.info.notes.isNotBlank()) {
-                            Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) {
-                                Text(u.info.notes, style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                        u.hint?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                    }
-                    is UpdateState.Downloading -> {
-                        Text("Descargando ${u.info.apkName ?: "actualización"}…")
-                        LinearProgressIndicator(progress = { u.progress }, modifier = Modifier.fillMaxWidth())
-                    }
-                    UpdateState.Installing -> Text("Descarga lista. Confirma la instalación en el cuadro de Android.")
-                    is UpdateState.Failed -> Text("No se pudo actualizar: ${u.message}", color = MaterialTheme.colorScheme.error)
-                }
-            }
-        },
-        confirmButton = {
-            when (u) {
-                is UpdateState.Available -> TextButton(onClick = vm::startUpdate) { Text("Actualizar") }
-                is UpdateState.Failed -> TextButton(onClick = vm::checkUpdate) { Text("Reintentar") }
-                UpdateState.UpToDate -> TextButton(onClick = onDismiss) { Text("Cerrar") }
-                else -> {}
-            }
-        },
-        dismissButton = {
-            if (!busy && u !is UpdateState.UpToDate) TextButton(onClick = onDismiss) { Text("Cerrar") }
-        },
-    )
 }
 
 @Composable

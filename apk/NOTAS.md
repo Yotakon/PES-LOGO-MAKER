@@ -1,9 +1,8 @@
-Mejor calidad a 64×64 y 32×32, guarda solo el tamaño elegido, botón de actualización con flecha y licencia Apache 2.0.
+Se quita el actualizador de la app. Para actualizar hay que descargar este APK desde Releases e instalarlo encima.
 
-- Guarda solo el tamaño que dejes marcado en "Tamaño y vista previa" (antes guardaba los seis).
-- Mejor calidad al reducir: reescalado bicúbico y paleta refinada. Con 16 colores el error frente a un dibujo de referencia baja entre 9 % y 21 % según el caso. En el emblema de prueba a 64×64 con 128 colores ya está en el mínimo que permite la transparencia de 1 bit.
-- El botón de actualización pasa a la esquina superior derecha (flecha). Un punto rojo avisa si hay versión nueva.
-- Licencia Apache 2.0 (archivos `LICENSE` y `NOTICE` en la rama).
-- Se instala encima de la 1.0.0 (misma firma). Android 8.0 o superior. Firma SHA-256: `6a5d639ed0a439ecb47eabb8eac4d6a572ea44328b201f23f2556f1c11a6e805`
+- Fuera: botón de la flecha, diálogo de actualización y los permisos de internet e instalación. La app ya no abre conexiones.
+- Mismo funcionamiento que la 1.1.0: guarda solo el tamaño elegido, con la misma calidad de reducción.
+- Se instala encima de la 1.0.0 y la 1.1.0 (misma firma). Esas dos versiones buscan las actualizaciones en `Yotakon/PES-PSP` y no ven esta publicación. Instálala a mano.
+- Android 8.0 o superior. Firma SHA-256: `6a5d639ed0a439ecb47eabb8eac4d6a572ea44328b201f23f2556f1c11a6e805`
 
-Sin probar en un dispositivo ni en la consola. Código en este repositorio.
+Sin probar en un dispositivo ni en la consola.
