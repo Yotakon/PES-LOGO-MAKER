@@ -6,4 +6,4 @@ Mejor calidad a 64×64 y 32×32, guarda solo el tamaño elegido, botón de actua
 - Licencia Apache 2.0 (archivos `LICENSE` y `NOTICE` en la rama).
 - Se instala encima de la 1.0.0 (misma firma). Android 8.0 o superior. Firma SHA-256: `6a5d639ed0a439ecb47eabb8eac4d6a572ea44328b201f23f2556f1c11a6e805`
 
-Sin probar en un dispositivo ni en la consola. Código en la rama `PES-Logos`.
+Sin probar en un dispositivo ni en la consola. Código en este repositorio.

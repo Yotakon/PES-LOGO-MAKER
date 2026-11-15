@@ -3,7 +3,7 @@
 App en Kotlin (Jetpack Compose) para crear emblemas y logos para PES sin estirar la imagen y teniendo en cuenta el
 estiramiento del HUD. Genera PNG indexados que PES Fan Editor acepta para meterlos en el option file.
 
-Esta rama (`PES-Logos`) contiene solo esta app. Licencia Apache 2.0 (`LICENSE`, `NOTICE`).
+Este repositorio contiene solo esta app. Licencia Apache 2.0 (`LICENSE`, `NOTICE`).
 
 ## Qué hace
 
@@ -49,7 +49,7 @@ La app no escribe en el option file: genera los PNG y los importas con PES Fan E
 
 ## Actualización automática
 
-El botón de la flecha (arriba a la derecha) abre el diálogo de actualización. Al abrirse, la app consulta las publicaciones de este repositorio (incluidas las prerelease) y busca una con tag
+El botón de la flecha (arriba a la derecha) abre el diálogo de actualización. Al abrirse, la app consulta las publicaciones de `Yotakon/PES-PSP` (incluidas las prerelease; se cambia en `UpdateConfig`, en `app/src/main/java/com/peslogomaker/update/Updater.kt`) y busca una con tag
 `pes-logo-maker-v<versión>` más nueva que la instalada. Si la hay, aparece un punto rojo sobre la flecha; el diálogo muestra las notas y el botón **Actualizar**:
 descarga el APK, comprueba el MD5 de `md5.txt`, comprueba que la firma coincide con la de la app instalada y lo manda
 a una sesión de instalación de Android. Android pide permiso la primera vez ("instalar apps desconocidas" para esta
@@ -72,12 +72,12 @@ Requiere JDK 17 y el SDK de Android (plataforma 35).
 ./gradlew :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk
 ```
 
-Para publicar una versión nueva (las publicaciones salen como prerelease desde el workflow `Publicar APK`):
+Para publicar una versión nueva (las publicaciones salen como prerelease desde el workflow `Publicar APK`, en este repositorio):
 
 1. Sube `versionCode` y `versionName` en `app/build.gradle.kts`.
 2. Compila y copia el APK a `apk/PESLogoMaker-<versión>.apk` (borra el anterior).
 3. Edita `apk/release.env` (`TAG="pes-logo-maker-v<versión>"`, `TITLE`) y `apk/NOTAS.md`.
-4. Haz push a la rama `PES-Logos`. El workflow crea la publicación con el APK y `md5.txt`.
+4. Haz push a `main`. El workflow crea la publicación con el APK y `md5.txt`.
 
 ## Estructura
 
