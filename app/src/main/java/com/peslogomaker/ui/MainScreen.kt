@@ -117,6 +117,7 @@ private fun NarrowLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolde
         PickImage(vm, onPickImage, onPickFolder)
         HudSection(vm)
         FitSection(vm)
+        CenterSection(vm)
         FilterSection(vm)
         ColorsSection(vm)
         PreviewSection(vm, side = 140.dp)
@@ -140,6 +141,7 @@ private fun WideLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolder:
                 PickImage(vm, onPickImage, onPickFolder)
                 HudSection(vm)
                 FitSection(vm)
+                CenterSection(vm)
                 FilterSection(vm)
                 ColorsSection(vm)
             }
@@ -318,6 +320,57 @@ private fun FitSection(vm: MainViewModel) {
 }
 
 @Composable
+private fun CenterSection(vm: MainViewModel) {
+    val s = vm.settings
+    val p = vm.preview
+    Section("Centrado") {
+        Text(
+            "El logo se centra solo. Si lo ves descentrado, muévelo aquí en píxeles del tamaño elegido " +
+                "(${vm.previewSize}×${vm.previewSize}). 0 es el centro exacto. Solo se puede mover hasta el borde del lienzo.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        if (p == null) {
+            Text("Elige una imagen para ajustar el centrado.", style = MaterialTheme.typography.bodySmall)
+        } else {
+            val c = p.placement
+            OffsetSlider("Horizontal", c.offsetX, c.minX, c.maxX, "a la izquierda", "a la derecha") {
+                vm.settings = s.copy(offsetX = it)
+            }
+            OffsetSlider("Vertical", c.offsetY, c.minY, c.maxY, "hacia arriba", "hacia abajo") {
+                vm.settings = s.copy(offsetY = it)
+            }
+            OutlinedButton(
+                onClick = { vm.settings = s.copy(offsetX = 0, offsetY = 0) },
+                enabled = s.offsetX != 0 || s.offsetY != 0,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Centrar de nuevo") }
+        }
+    }
+}
+
+/** Barra de un eje: de [min] a [max] píxeles respecto al centro, en pasos de 1 px. */
+@Composable
+private fun OffsetSlider(label: String, value: Int, min: Int, max: Int, negative: String, positive: String, onChange: (Int) -> Unit) {
+    val state = when {
+        value < 0 -> "${-value} px $negative"
+        value > 0 -> "$value px $positive"
+        else -> "centrado"
+    }
+    Text("$label: $state", style = MaterialTheme.typography.bodySmall)
+    if (max > min) {
+        Slider(
+            value = value.toFloat(),
+            onValueChange = { onChange(it.roundToInt()) },
+            valueRange = min.toFloat()..max.toFloat(),
+            // Marcas de paso solo con rangos cortos: con cientos de pasos saturan la barra.
+            steps = if (max - min <= 32) max - min - 1 else 0,
+        )
+    } else {
+        Text("Sin espacio libre en este eje: el logo ocupa todo el lienzo.", style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
 private fun FilterSection(vm: MainViewModel) {
     val s = vm.settings
     val options = listOf(ResizeFilter.BICUBIC to "Bicúbico", ResizeFilter.BILINEAR to "Bilineal")
@@ -350,7 +403,11 @@ private fun ColorsSection(vm: MainViewModel) {
 private fun PreviewSection(vm: MainViewModel, side: Dp) {
     Section("Tamaño y vista previa") {
         val sizes = LogoSizes.ALL.sorted() // de menor a mayor, de izquierda a derecha
-        OptionRow(sizes.map { "$it" }, sizes.indexOf(vm.previewSize), gap = 6.dp) { vm.previewSize = sizes[it] }
+        OptionRow(sizes.map { "$it" }, sizes.indexOf(vm.previewSize), gap = 6.dp) {
+            vm.previewSize = sizes[it]
+            // El ajuste de centrado va en píxeles del tamaño elegido: al cambiar de tamaño se vuelve al centro exacto.
+            vm.settings = vm.settings.copy(offsetX = 0, offsetY = 0)
+        }
         Text("Se guarda el tamaño que dejes marcado.", style = MaterialTheme.typography.bodySmall)
         val p = vm.preview
         if (p == null) {

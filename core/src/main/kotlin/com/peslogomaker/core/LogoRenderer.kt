@@ -89,15 +89,23 @@ object LogoRenderer {
 
         val scaled = Resampler.resize(src = prepared, sx = cx, sy = cy, sw = cw, sh = ch, dw = dw, dh = dh, filter = settings.filter)
         val canvas = IntArray(size * size)
-        val ox = (size - dw) / 2
-        val oy = (size - dh) / 2
+        // Centro exacto (el sobrante es par, ver matchParity) más el ajuste fino pedido, sin salirse del lienzo.
+        val freeX = size - dw
+        val freeY = size - dh
+        val baseX = freeX / 2
+        val baseY = freeY / 2
+        val offX = settings.offsetX.coerceIn(-baseX, freeX - baseX)
+        val offY = settings.offsetY.coerceIn(-baseY, freeY - baseY)
+        val ox = baseX + offX
+        val oy = baseY + offY
         for (y in 0 until dh) {
             System.arraycopy(scaled.pixels, y * dw, canvas, (oy + y) * size + ox, dw)
         }
 
         val limit = LogoSizes.colorLimit(size, settings.colors)
         val indexed = Quantizer.quantize(ArgbImage(size, size, canvas), limit, settings.dither)
-        return RenderedLogo(size, indexed, indexed.toArgb(), limit)
+        val placement = Placement(offX, offY, -baseX, freeX - baseX, -baseY, freeY - baseY)
+        return RenderedLogo(size, indexed, indexed.toArgb(), limit, placement)
     }
 
     /** Devuelve [d] o [d] ± 1 con la misma paridad que [size], sin pasar de [inner] ni bajar de 1. */
