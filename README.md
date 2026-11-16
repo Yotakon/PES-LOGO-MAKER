@@ -99,24 +99,35 @@ Huella SHA-256 del certificado: `6a5d639ed0a439ecb47eabb8eac4d6a572ea44328b201f2
 
 ## Compilar y publicar una versión
 
-Requiere JDK 17 y el SDK de Android (plataforma 35).
+Requiere JDK 17 y el SDK de Android (plataforma 35). Compilación local:
 
 ```
 ./gradlew :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk
 ```
 
-Para publicar una versión nueva (el workflow `Release` crea una release de GitHub con el APK y `md5.txt`):
+### Publicar con GitHub Actions
 
-1. Sube `versionCode` y `versionName` en `app/build.gradle.kts`.
-2. Compila y copia el APK a `apk/PESLogoMaker-<versión>.apk`. Puedes dejar los APK de versiones anteriores en `apk/`: cada
-   publicación sube solo el de su versión.
-3. Edita `apk/NOTAS.md` (texto de la release) y sube todo a `main`.
-4. Ve a **Actions > Release > Run workflow**, escribe la versión (por ejemplo `1.5.3`) y ejecútalo. Publica la release
-   `pes-logo-maker-v<versión>` con el título `PES Logo Maker <versión> (Android)`. Si el APK de esa versión no está en
-   `apk/`, falla sin publicar nada.
+El workflow `Release` compila el APK firmado y publica la release. No hay que subir ningún APK ni editar archivos:
 
-Las releases de otras versiones no se tocan; si ya existe la de la misma versión, se reemplaza. Un push a `main` que
-cambie archivos de `apk/` también publica la versión indicada en `apk/release.env` (`TAG="pes-logo-maker-v<versión>"`).
+1. Ve a **Actions > Release > Run workflow**.
+2. Escribe la versión (`X.Y.Z`, por ejemplo `1.5.3`) y ejecútalo.
+
+El workflow compila desde la rama elegida con `versionName` = la versión escrita y `versionCode` = `X*10000 + Y*100 + Z`
+(1.5.3 da 10503), comprueba que el APK tiene esa versión y el certificado de la app, y publica la release
+`pes-logo-maker-v<versión>` con `PESLogoMaker-<versión>.apk` y `md5.txt`. Las notas se generan a partir de los cambios
+desde la release anterior. Las releases de otras versiones no se tocan; si ya existe la de esa versión, se reemplaza.
+
+**Secretos necesarios** (Settings > Secrets and variables > Actions > New repository secret). Sin ellos el workflow falla
+antes de compilar:
+
+| Secreto | Contenido |
+|---|---|
+| `KEYSTORE_BASE64` | `signing/peslogomaker.jks` en base64: `base64 -w0 signing/peslogomaker.jks` (en macOS: `base64 -i signing/peslogomaker.jks`) |
+| `KEYSTORE_PASSWORD` | `storePassword` de `keystore.properties` |
+| `KEY_ALIAS` | `keyAlias` (normalmente `peslogomaker`) |
+| `KEY_PASSWORD` | `keyPassword` |
+
+Si el certificado del APK no coincide con la huella SHA-256 de la sección "Firma", el workflow no publica.
 
 ## Estructura
 
