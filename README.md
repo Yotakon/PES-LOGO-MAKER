@@ -105,26 +105,18 @@ Requiere JDK 17 y el SDK de Android (plataforma 35).
 ./gradlew :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk
 ```
 
-Para publicar una versión nueva (el workflow `Publicar APK` crea una release de GitHub con el APK y `md5.txt`):
+Para publicar una versión nueva (el workflow `Release` crea una release de GitHub con el APK y `md5.txt`):
 
 1. Sube `versionCode` y `versionName` en `app/build.gradle.kts`.
 2. Compila y copia el APK a `apk/PESLogoMaker-<versión>.apk`. Puedes dejar los APK de versiones anteriores en `apk/`: cada
    publicación sube solo el de su versión.
-3. Edita `apk/release.env` (`TAG="pes-logo-maker-v<versión>"`, `TITLE`; `PRERELEASE="true"` si quieres prerelease) y
-   `apk/NOTAS.md`.
-4. Haz push a `main`. El workflow publica la release con ese tag. Las releases de otras versiones no se tocan.
+3. Edita `apk/NOTAS.md` (texto de la release) y sube todo a `main`.
+4. Ve a **Actions > Release > Run workflow**, escribe la versión (por ejemplo `1.5.3`) y ejecútalo. Publica la release
+   `pes-logo-maker-v<versión>` con el título `PES Logo Maker <versión> (Android)`. Si el APK de esa versión no está en
+   `apk/`, falla sin publicar nada.
 
-También se puede lanzar a mano desde **Actions > Publicar APK > Run workflow**, sin tocar `release.env`:
-
-| Campo | Qué hace |
-|---|---|
-| `version` | Versión a publicar (por ejemplo `1.5.3`). Debe existir `apk/PESLogoMaker-<versión>.apk`. Vacío = la de `release.env`. |
-| `title` | Título de la release. Vacío = `PES Logo Maker <versión> (Android)`. |
-| `prerelease` | Publicar como prerelease (por defecto no). |
-| `latest` | Marcar como última release (por defecto sí; no aplica a prereleases). Desmárcalo al republicar una versión antigua. |
-| `ref` | Rama, tag o commit de donde tomar el APK y `NOTAS.md`. Sirve para republicar una versión que ya no está en `main`. |
-
-Si ya existe una release con el mismo tag, se reemplaza.
+Las releases de otras versiones no se tocan; si ya existe la de la misma versión, se reemplaza. Un push a `main` que
+cambie archivos de `apk/` también publica la versión indicada en `apk/release.env` (`TAG="pes-logo-maker-v<versión>"`).
 
 ## Estructura
 
