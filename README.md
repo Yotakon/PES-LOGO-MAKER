@@ -50,12 +50,12 @@ vacío del origen antes de ajustar, y "Quitar fondo liso" borra el fondo conecta
 
 ### Centrado
 
-El logo se centra solo en el lienzo (con el sobrante siempre par, para que no quede 1 px más a un lado). Si aun así lo ves
-descentrado, por ejemplo porque la imagen tiene una sombra a un lado, la sección **Centrado** tiene dos barras,
-horizontal y vertical, para moverlo píxel a píxel respecto al centro. Los píxeles son los del tamaño elegido (en 64×64,
-1 px es 1/64 del lado). Solo se puede mover hasta el borde del lienzo, para que no se recorte nada; en un eje en el que el
-logo ocupa todo el lienzo no hay espacio y la barra no aparece. **Centrar de nuevo** vuelve al centro exacto, y cambiar de
-tamaño también. El ajuste vale para todas las imágenes al procesar una carpeta.
+El logo se centra solo en el lienzo (con el sobrante siempre par, para que no quede 1 px más a un lado). La sección
+**Centrado** tiene una barra para **acercar el logo a su centro**: cada borde se mueve hacia dentro los píxeles que elijas,
+así que el logo queda más pequeño y sigue centrado, con más espacio transparente alrededor. Los píxeles son los del tamaño
+elegido: en 64×64, 4 px por lado dejan el logo en 56 px de alto. El máximo es un cuarto del lado (el logo queda a la mitad).
+Se suma al **Margen** en %. Al cambiar de tamaño, el ajuste se escala en proporción, y vale para todas las imágenes al
+procesar una carpeta.
 
 ### Estiramiento del HUD
 

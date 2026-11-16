@@ -68,32 +68,17 @@ data class LogoSettings(
     /** Filtro de reescalado. */
     val filter: ResizeFilter = ResizeFilter.BICUBIC,
     /**
-     * Ajuste fino del centrado, en píxeles del lienzo final. 0 = centro exacto. Positivo mueve el logo a la derecha
-     * ([offsetX]) o hacia abajo ([offsetY]). Se limita al espacio libre para que el logo nunca se recorte.
+     * Cuánto se acerca cada borde del logo a su centro, en píxeles del lienzo final (0 = sin cambio). El logo queda
+     * más pequeño y centrado. Se suma al margen en %.
      */
-    val offsetX: Int = 0,
-    val offsetY: Int = 0,
+    val insetPx: Int = 0,
 ) {
     init {
         require(hudStretch in 0.5..4.0) { "hudStretch fuera de rango: $hudStretch" }
         require(colors in 2..256) { "colors fuera de rango: $colors" }
-        require(offsetX in -2048..2048 && offsetY in -2048..2048) { "desplazamiento fuera de rango: $offsetX, $offsetY" }
+        require(insetPx in 0..1024) { "insetPx fuera de rango: $insetPx" }
     }
 }
-
-/**
- * Dónde queda el logo dentro del lienzo. [offsetX] y [offsetY] son los desplazamientos aplicados respecto al centro
- * exacto (ya limitados al espacio libre); el logo se puede mover entre [minX]..[maxX] y [minY]..[maxY]. Si el logo
- * ocupa todo el lienzo en un eje, su rango es 0..0 y no hay nada que mover.
- */
-class Placement(
-    val offsetX: Int,
-    val offsetY: Int,
-    val minX: Int,
-    val maxX: Int,
-    val minY: Int,
-    val maxY: Int,
-)
 
 /** Resultado de generar un tamaño. */
 class RenderedLogo(
@@ -103,5 +88,4 @@ class RenderedLogo(
     val preview: ArgbImage,
     /** Tope de colores que se aplicó a este tamaño. */
     val colorLimit: Int,
-    val placement: Placement,
 )
