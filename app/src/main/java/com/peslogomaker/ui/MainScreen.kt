@@ -73,7 +73,6 @@ import com.peslogomaker.core.RenderedLogo
 import com.peslogomaker.core.ResizeFilter
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /** A partir de este ancho (horizontal o tableta) las opciones y la vista previa van en dos columnas. */
@@ -489,14 +488,14 @@ private fun PreviewPair(p: RenderedLogo, stretch: Double, side: Dp) {
             Text("Archivo", style = MaterialTheme.typography.labelSmall)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CheckerImage(bmp, side * stretch.toFloat(), side, stretch.toFloat())
+            CheckerImage(bmp, side * stretch.toFloat(), side)
             Text("En el HUD (×${fmt(stretch)})", style = MaterialTheme.typography.labelSmall)
         }
     }
 }
 
 @Composable
-private fun CheckerImage(bitmap: ImageBitmap, width: Dp, height: Dp, stretch: Float = 1f) {
+private fun CheckerImage(bitmap: ImageBitmap, width: Dp, height: Dp) {
     Box(
         Modifier
             .size(width, height)
@@ -520,32 +519,19 @@ private fun CheckerImage(bitmap: ImageBitmap, width: Dp, height: Dp, stretch: Fl
             },
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val bw = bitmap.width
-            val bh = bitmap.height
-            // Píxeles de pantalla por píxel del PNG, en vertical (el ancho sale de aquí por el estiramiento del HUD).
-            val fit = minOf(size.width / (bw * stretch), size.height / bh)
-            val dstW: Int
-            val dstH: Int
-            val quality: FilterQuality
-            if (fit >= 1f) {
-                // El PNG cabe: se amplía con un múltiplo entero para que todos los píxeles midan lo mismo.
-                val k = floor(fit).toInt()
-                dstH = bh * k
-                dstW = (bw * k * stretch).roundToInt()
-                quality = FilterQuality.None
-            } else {
-                // El PNG es mayor que el cuadro: se reduce con filtro para no perder detalles ni saltarse píxeles.
-                dstH = (bh * fit).roundToInt().coerceAtLeast(1)
-                dstW = (bw * fit * stretch).roundToInt().coerceAtLeast(1)
-                quality = FilterQuality.High
-            }
+            // El PNG llena siempre todo el cuadro, sea cual sea su tamaño, para que el logo se vea igual de grande en
+            // 16, 32, 64, 128, 256 y 512. El cuadro ya tiene la proporción del PNG (por el estiramiento del HUD en la vista
+            // "En el HUD"), así que no se deforma.
+            // Ampliando (PNG más pequeño que el cuadro) se usa el vecino más cercano para ver los píxeles reales;
+            // reduciendo se usa filtro para no saltarse píxeles.
+            val upscaling = size.height > bitmap.height
             drawImage(
                 image = bitmap,
                 srcOffset = IntOffset.Zero,
-                srcSize = IntSize(bw, bh),
-                dstOffset = IntOffset(((size.width - dstW) / 2f).roundToInt(), ((size.height - dstH) / 2f).roundToInt()),
-                dstSize = IntSize(dstW, dstH),
-                filterQuality = quality,
+                srcSize = IntSize(bitmap.width, bitmap.height),
+                dstOffset = IntOffset.Zero,
+                dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+                filterQuality = if (upscaling) FilterQuality.None else FilterQuality.High,
             )
         }
     }
