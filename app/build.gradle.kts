@@ -20,9 +20,10 @@ android {
         applicationId = "com.peslogomaker"
         minSdk = 26
         targetSdk = 35
-        // Cada publicación sube versionCode y versionName. El tag de la publicación es pes-logo-maker-v<versionName>.
-        versionCode = 10
-        versionName = "1.5.2"
+        // El workflow Release pasa la versión con -PappVersionName=1.5.3 -PappVersionCode=10503.
+        // Sin esas propiedades (compilación local) se usan estos valores.
+        versionCode = providers.gradleProperty("appVersionCode").map { it.toInt() }.getOrElse(10)
+        versionName = providers.gradleProperty("appVersionName").getOrElse("1.5.2")
     }
 
     signingConfigs {

@@ -1,23 +1,22 @@
 name: Release
 
-# Publica una release de GitHub con el APK de la carpeta apk/.
+# Compila el APK firmado con la versión indicada y publica una release de GitHub.
 #
-# - A mano (Actions > Release > Run workflow) solo hay que escribir la versión, por ejemplo 1.5.3.
-#   Debe existir apk/PESLogoMaker-<versión>.apk en la rama main.
-# - Al hacer push a main con cambios en apk/ se publica la versión de apk/release.env.
+# Uso: Actions > Release > Run workflow, y escribir la versión (por ejemplo 1.5.3).
 #
-# Cada versión tiene su propio tag (pes-logo-maker-v<versión>): publicar una versión nueva no toca las anteriores.
-# Si ya existe la release de esa misma versión, se reemplaza.
+# - El APK se compila desde la rama elegida (main por defecto) con versionName = la versión escrita y
+#   versionCode = major*10000 + minor*100 + patch (1.5.3 -> 10503), de modo que siempre crece con la versión.
+# - La release se llama pes-logo-maker-v<versión> y las anteriores no se tocan. Si ya existe la de esa
+#   versión, se reemplaza.
+# - Firma: usa los secretos KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS y KEY_PASSWORD (ver README). Si falta
+#   alguno, o si el certificado no es el de la app, falla sin publicar: un APK con otra firma no se instalaría
+#   encima de las versiones anteriores.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'apk/**'
   workflow_dispatch:
     inputs:
       version:
-        description: 'Versión a publicar, por ejemplo 1.5.3 (debe existir apk/PESLogoMaker-<versión>.apk)'
+        description: 'Versión a compilar y publicar, por ejemplo 1.5.3'
         required: true
         type: string
 
@@ -28,58 +27,152 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+env:
+  # Huella SHA-256 del certificado de la app (la misma que figura en el README).
+  EXPECTED_CERT_SHA256: 6a5d639ed0a439ecb47eabb8eac4d6a572ea44328b201f23f2556f1c11a6e805
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
+      - name: Comprobar versión
+        id: v
+        env:
+          IN_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          VERSION="${IN_VERSION#v}"
+          if ! [[ "${VERSION}" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "::error::Versión no válida: '${VERSION}'. Usa el formato X.Y.Z, por ejemplo 1.5.3"
+            exit 1
+          fi
+          MAJOR="${BASH_REMATCH[1]}"; MINOR="${BASH_REMATCH[2]}"; PATCH="${BASH_REMATCH[3]}"
+          if [ "${MINOR}" -gt 99 ] || [ "${PATCH}" -gt 99 ]; then
+            echo "::error::Minor y patch deben ser 99 o menos para calcular el versionCode"
+            exit 1
+          fi
+          CODE=$((10#${MAJOR} * 10000 + 10#${MINOR} * 100 + 10#${PATCH}))
+          {
+            echo "version=${VERSION}"
+            echo "code=${CODE}"
+            echo "tag=pes-logo-maker-v${VERSION}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Versión ${VERSION} (versionCode ${CODE})"
+
+      - name: Comprobar secretos de firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "${KEYSTORE_BASE64}" ]   || missing="${missing} KEYSTORE_BASE64"
+          [ -n "${KEYSTORE_PASSWORD}" ] || missing="${missing} KEYSTORE_PASSWORD"
+          [ -n "${KEY_ALIAS}" ]         || missing="${missing} KEY_ALIAS"
+          [ -n "${KEY_PASSWORD}" ]      || missing="${missing} KEY_PASSWORD"
+          if [ -n "${missing}" ]; then
+            echo "::error::Faltan secretos del repositorio:${missing}. Créalos en Settings > Secrets and variables > Actions (ver README, sección Firma)."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Preparar Android SDK
+        run: |
+          set -euo pipefail
+          SDKM="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "${SDKM}" --licenses > /dev/null || true
+          "${SDKM}" "platforms;android-35" "build-tools;34.0.0" > /dev/null
+
+      - name: Preparar firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "${KEYSTORE_BASE64}" | base64 -d > signing/peslogomaker.jks
+          {
+            echo "storeFile=signing/peslogomaker.jks"
+            echo "storePassword=${KEYSTORE_PASSWORD}"
+            echo "keyAlias=${KEY_ALIAS}"
+            echo "keyPassword=${KEY_PASSWORD}"
+          } > signing/keystore.properties
+
+      - name: Compilar APK
+        run: |
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace \
+            -PappVersionName="${{ steps.v.outputs.version }}" \
+            -PappVersionCode="${{ steps.v.outputs.code }}"
+
+      - name: Verificar APK
+        id: apk
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.v.outputs.version }}"
+          CODE="${{ steps.v.outputs.code }}"
+          BT="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)"
+
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/PESLogoMaker-${VERSION}.apk"
+          APK="dist/PESLogoMaker-${VERSION}.apk"
+
+          # La versión del APK es la pedida.
+          BADGING="$("${BT}/aapt2" dump badging "${APK}")"
+          sed -n '/^package:/p' <<< "${BADGING}"
+          grep -q "versionName='${VERSION}'" <<< "${BADGING}" || { echo "::error::versionName del APK no es ${VERSION}"; exit 1; }
+          grep -q "versionCode='${CODE}'" <<< "${BADGING}" || { echo "::error::versionCode del APK no es ${CODE}"; exit 1; }
+
+          # Firmado y con el certificado de la app.
+          CERTS="$("${BT}/apksigner" verify --print-certs "${APK}")"
+          echo "${CERTS}"
+          SHA="$(echo "${CERTS}" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')"
+          if [ "${SHA}" != "${EXPECTED_CERT_SHA256}" ]; then
+            echo "::error::El certificado del APK (${SHA:-sin firmar}) no es el de la app (${EXPECTED_CERT_SHA256}). No se publica."
+            exit 1
+          fi
+
+          (cd dist && md5sum ./*.apk | tee md5.txt)
+          echo "apk=${APK}" >> "$GITHUB_OUTPUT"
 
       - name: Publicar release
         env:
           GH_TOKEN: ${{ github.token }}
-          IN_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
+          VERSION="${{ steps.v.outputs.version }}"
+          TAG="${{ steps.v.outputs.tag }}"
 
-          # Con ejecución manual manda la versión escrita; con push, la de apk/release.env.
-          source apk/release.env
-          if [ -n "${IN_VERSION}" ]; then
-            VERSION="${IN_VERSION#v}"
-          else
-            VERSION="${TAG#pes-logo-maker-v}"
-          fi
-          TAG="pes-logo-maker-v${VERSION}"
-          TITLE="PES Logo Maker ${VERSION} (Android)"
+          # Release anterior (para que las notas automáticas cuenten solo lo nuevo).
+          PREV="$(gh api "repos/${GITHUB_REPOSITORY}/releases" --jq "[.[] | select(.tag_name != \"${TAG}\")][0].tag_name // empty")"
 
-          if ! [[ "${VERSION}" =~ ^[0-9]+(\.[0-9]+){1,3}([-.][0-9A-Za-z.]+)?$ ]]; then
-            echo "::error::Versión no válida: '${VERSION}'. Usa algo como 1.5.3"
-            exit 1
-          fi
-
-          APK="apk/PESLogoMaker-${VERSION}.apk"
-          if [ ! -f "${APK}" ]; then
-            echo "::error::No existe ${APK}. Compila el APK, cópialo ahí, súbelo a main y vuelve a lanzar el workflow."
-            echo "APKs disponibles:"; ls -1 apk/*.apk || true
-            exit 1
-          fi
-
-          # Solo se sube el APK de esa versión (no los demás que haya en apk/).
-          mkdir -p dist
-          cp "${APK}" dist/
-          (cd dist && md5sum ./*.apk | tee md5.txt)
-
-          if gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+          if gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" > /dev/null 2>&1; then
             echo "Ya existe ${TAG}: se reemplaza."
             gh release delete "${TAG}" --cleanup-tag --yes -R "${GITHUB_REPOSITORY}"
           fi
 
-          gh release create "${TAG}" --latest --target "$(git rev-parse HEAD)" \
-            --title "${TITLE}" --notes-file apk/NOTAS.md \
+          START=()
+          [ -n "${PREV}" ] && START=(--notes-start-tag "${PREV}")
+
+          gh release create "${TAG}" --latest --target "${GITHUB_SHA}" \
+            --title "PES Logo Maker ${VERSION} (Android)" \
+            --notes "Android 8.0 o superior. Se instala encima de la versión anterior (misma firma, SHA-256 ${EXPECTED_CERT_SHA256})." \
+            --generate-notes "${START[@]}" \
             -R "${GITHUB_REPOSITORY}" dist/*.apk dist/md5.txt
 
           {
             echo "### Release publicada"
             echo "- Tag: \`${TAG}\`"
-            echo "- Título: ${TITLE}"
-            echo "- Archivo: \`$(basename "${APK}")\`"
+            echo "- Versión: ${VERSION} (versionCode ${{ steps.v.outputs.code }})"
+            echo "- Archivo: \`PESLogoMaker-${VERSION}.apk\`"
           } >> "$GITHUB_STEP_SUMMARY"
