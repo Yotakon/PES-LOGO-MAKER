@@ -475,7 +475,12 @@ private fun PreviewPair(p: RenderedLogo, stretch: Double, side: Dp) {
         val a = p.preview
         Bitmap.createBitmap(a.pixels, a.width, a.height, Bitmap.Config.ARGB_8888).asImageBitmap()
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Las vistas previas van centradas en la tarjeta (también cuando se parten en dos filas).
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CheckerImage(bmp, side, side)
             Text("Archivo", style = MaterialTheme.typography.labelSmall)
