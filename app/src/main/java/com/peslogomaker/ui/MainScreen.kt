@@ -322,51 +322,26 @@ private fun FitSection(vm: MainViewModel) {
 @Composable
 private fun CenterSection(vm: MainViewModel) {
     val s = vm.settings
-    val p = vm.preview
+    val size = vm.previewSize
+    val max = LogoSizes.maxInset(size)
+    val value = s.insetPx.coerceIn(0, max)
     Section("Centrado") {
         Text(
-            "El logo se centra solo. Si lo ves descentrado, muévelo aquí en píxeles del tamaño elegido " +
-                "(${vm.previewSize}×${vm.previewSize}). 0 es el centro exacto. Solo se puede mover hasta el borde del lienzo.",
+            "Acerca el logo a su centro: cada borde se mueve hacia dentro los píxeles que elijas y el logo queda más " +
+                "pequeño y centrado en el lienzo de ${size}×$size. Se suma al margen.",
             style = MaterialTheme.typography.bodySmall,
         )
-        if (p == null) {
-            Text("Elige una imagen para ajustar el centrado.", style = MaterialTheme.typography.bodySmall)
-        } else {
-            val c = p.placement
-            OffsetSlider("Horizontal", c.offsetX, c.minX, c.maxX, "a la izquierda", "a la derecha") {
-                vm.settings = s.copy(offsetX = it)
-            }
-            OffsetSlider("Vertical", c.offsetY, c.minY, c.maxY, "hacia arriba", "hacia abajo") {
-                vm.settings = s.copy(offsetY = it)
-            }
-            OutlinedButton(
-                onClick = { vm.settings = s.copy(offsetX = 0, offsetY = 0) },
-                enabled = s.offsetX != 0 || s.offsetY != 0,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text("Centrar de nuevo") }
-        }
-    }
-}
-
-/** Barra de un eje: de [min] a [max] píxeles respecto al centro, en pasos de 1 px. */
-@Composable
-private fun OffsetSlider(label: String, value: Int, min: Int, max: Int, negative: String, positive: String, onChange: (Int) -> Unit) {
-    val state = when {
-        value < 0 -> "${-value} px $negative"
-        value > 0 -> "$value px $positive"
-        else -> "centrado"
-    }
-    Text("$label: $state", style = MaterialTheme.typography.bodySmall)
-    if (max > min) {
+        Text(
+            if (value == 0) "Acercar al centro: sin cambio" else "Acercar al centro: $value px por cada lado",
+            style = MaterialTheme.typography.bodySmall,
+        )
         Slider(
             value = value.toFloat(),
-            onValueChange = { onChange(it.roundToInt()) },
-            valueRange = min.toFloat()..max.toFloat(),
-            // Marcas de paso solo con rangos cortos: con cientos de pasos saturan la barra.
-            steps = if (max - min <= 32) max - min - 1 else 0,
+            onValueChange = { vm.settings = s.copy(insetPx = it.roundToInt()) },
+            valueRange = 0f..max.toFloat(),
+            // Marcas de paso solo con rangos cortos: con decenas de pasos saturan la barra.
+            steps = if (max <= 32) max - 1 else 0,
         )
-    } else {
-        Text("Sin espacio libre en este eje: el logo ocupa todo el lienzo.", style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -404,9 +379,12 @@ private fun PreviewSection(vm: MainViewModel, side: Dp) {
     Section("Tamaño y vista previa") {
         val sizes = LogoSizes.ALL.sorted() // de menor a mayor, de izquierda a derecha
         OptionRow(sizes.map { "$it" }, sizes.indexOf(vm.previewSize), gap = 6.dp) {
-            vm.previewSize = sizes[it]
-            // El ajuste de centrado va en píxeles del tamaño elegido: al cambiar de tamaño se vuelve al centro exacto.
-            vm.settings = vm.settings.copy(offsetX = 0, offsetY = 0)
+            val oldSize = vm.previewSize
+            val newSize = sizes[it]
+            vm.previewSize = newSize
+            // Los píxeles de centrado son del tamaño elegido: al cambiar de tamaño se escalan para conservar la proporción.
+            val scaled = (vm.settings.insetPx * newSize.toDouble() / oldSize).roundToInt().coerceAtMost(LogoSizes.maxInset(newSize))
+            vm.settings = vm.settings.copy(insetPx = scaled)
         }
         Text("Se guarda el tamaño que dejes marcado.", style = MaterialTheme.typography.bodySmall)
         val p = vm.preview

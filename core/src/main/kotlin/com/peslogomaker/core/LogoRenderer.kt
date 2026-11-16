@@ -24,6 +24,9 @@ object LogoSizes {
         else -> requested
     }
 
+    /** Máximo que puede acercarse cada borde al centro en la barra de Centrado: un cuarto del lado (el logo queda a la mitad). */
+    fun maxInset(size: Int): Int = size / 4
+
     /** Dónde encaja cada tamaño en PES Fan Editor 5. */
     fun usage(size: Int): String = when (size) {
         64 -> "Emblema: PES Fan Editor (PNG indexado 64x64, máx. 128 colores, o 16)"
@@ -51,7 +54,8 @@ object LogoRenderer {
         var cw = crop[2]
         var ch = crop[3]
 
-        val margin = (size * settings.marginPercent / 100.0).roundToInt().coerceAtMost((size - 1) / 2)
+        // Margen en % más los píxeles que el usuario acerca el logo a su centro; nunca deja menos de 1 px de logo.
+        val margin = ((size * settings.marginPercent / 100.0).roundToInt() + settings.insetPx).coerceAtMost((size - 1) / 2)
         val inner = max(1, size - 2 * margin)
         val k = settings.hudStretch
 
@@ -89,23 +93,15 @@ object LogoRenderer {
 
         val scaled = Resampler.resize(src = prepared, sx = cx, sy = cy, sw = cw, sh = ch, dw = dw, dh = dh, filter = settings.filter)
         val canvas = IntArray(size * size)
-        // Centro exacto (el sobrante es par, ver matchParity) más el ajuste fino pedido, sin salirse del lienzo.
-        val freeX = size - dw
-        val freeY = size - dh
-        val baseX = freeX / 2
-        val baseY = freeY / 2
-        val offX = settings.offsetX.coerceIn(-baseX, freeX - baseX)
-        val offY = settings.offsetY.coerceIn(-baseY, freeY - baseY)
-        val ox = baseX + offX
-        val oy = baseY + offY
+        val ox = (size - dw) / 2
+        val oy = (size - dh) / 2
         for (y in 0 until dh) {
             System.arraycopy(scaled.pixels, y * dw, canvas, (oy + y) * size + ox, dw)
         }
 
         val limit = LogoSizes.colorLimit(size, settings.colors)
         val indexed = Quantizer.quantize(ArgbImage(size, size, canvas), limit, settings.dither)
-        val placement = Placement(offX, offY, -baseX, freeX - baseX, -baseY, freeY - baseY)
-        return RenderedLogo(size, indexed, indexed.toArgb(), limit, placement)
+        return RenderedLogo(size, indexed, indexed.toArgb(), limit)
     }
 
     /** Devuelve [d] o [d] ± 1 con la misma paridad que [size], sin pasar de [inner] ni bajar de 1. */
