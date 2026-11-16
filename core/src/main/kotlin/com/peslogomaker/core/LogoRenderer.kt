@@ -55,8 +55,8 @@ object LogoRenderer {
         val inner = max(1, size - 2 * margin)
         val k = settings.hudStretch
 
-        val dw: Int
-        val dh: Int
+        var dw: Int
+        var dh: Int
         if (settings.fill) {
             // Se recorta el origen a proporción k (así, estirado k veces, el cuadrado queda sin deformar).
             val aspect = cw.toDouble() / ch
@@ -81,6 +81,10 @@ object LogoRenderer {
                 dh = inner
                 dw = max(1, (inner * ta).roundToInt())
             }
+            // Si el sobrante es impar no cabe centrado en píxeles enteros y el logo quedaba 1 px a la izquierda o
+            // arriba. Se ajusta el lado corto en 1 px (como mucho) para que el sobrante sea par.
+            dw = matchParity(dw, size, inner)
+            dh = matchParity(dh, size, inner)
         }
 
         val scaled = Resampler.resize(src = prepared, sx = cx, sy = cy, sw = cw, sh = ch, dw = dw, dh = dh, filter = settings.filter)
@@ -94,6 +98,13 @@ object LogoRenderer {
         val limit = LogoSizes.colorLimit(size, settings.colors)
         val indexed = Quantizer.quantize(ArgbImage(size, size, canvas), limit, settings.dither)
         return RenderedLogo(size, indexed, indexed.toArgb(), limit)
+    }
+
+    /** Devuelve [d] o [d] ± 1 con la misma paridad que [size], sin pasar de [inner] ni bajar de 1. */
+    private fun matchParity(d: Int, size: Int, inner: Int): Int = when {
+        (size - d) % 2 == 0 -> d
+        d < inner -> d + 1
+        else -> max(1, d - 1)
     }
 
     /** Caja (x, y, ancho, alto) de los píxeles con alpha > 16. Si no hay ninguno, toda la imagen. */
