@@ -4,7 +4,7 @@ package com.peslogomaker.ui
 
 import android.graphics.Bitmap
 import android.os.Build
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -58,13 +58,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.peslogomaker.R
 import com.peslogomaker.core.LogoSizes
@@ -72,6 +73,8 @@ import com.peslogomaker.core.RenderedLogo
 import com.peslogomaker.core.ResizeFilter
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.roundToInt
 
 /** A partir de este ancho (horizontal o tableta) las opciones y la vista previa van en dos columnas. */
 private val WIDE_BREAKPOINT = 600.dp
@@ -475,20 +478,25 @@ private fun PreviewPair(p: RenderedLogo, stretch: Double, side: Dp) {
         val a = p.preview
         Bitmap.createBitmap(a.pixels, a.width, a.height, Bitmap.Config.ARGB_8888).asImageBitmap()
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Las vistas previas van centradas en la tarjeta (también cuando se parten en dos filas).
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CheckerImage(bmp, side, side)
             Text("Archivo", style = MaterialTheme.typography.labelSmall)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CheckerImage(bmp, side * stretch.toFloat(), side)
+            CheckerImage(bmp, side * stretch.toFloat(), side, stretch.toFloat())
             Text("En el HUD (×${fmt(stretch)})", style = MaterialTheme.typography.labelSmall)
         }
     }
 }
 
 @Composable
-private fun CheckerImage(bitmap: ImageBitmap, width: Dp, height: Dp) {
+private fun CheckerImage(bitmap: ImageBitmap, width: Dp, height: Dp, stretch: Float = 1f) {
     Box(
         Modifier
             .size(width, height)
@@ -511,13 +519,35 @@ private fun CheckerImage(bitmap: ImageBitmap, width: Dp, height: Dp) {
                 }
             },
     ) {
-        Image(
-            bitmap = bitmap,
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.FillBounds,
-            filterQuality = FilterQuality.None,
-        )
+        Canvas(Modifier.fillMaxSize()) {
+            val bw = bitmap.width
+            val bh = bitmap.height
+            // Píxeles de pantalla por píxel del PNG, en vertical (el ancho sale de aquí por el estiramiento del HUD).
+            val fit = minOf(size.width / (bw * stretch), size.height / bh)
+            val dstW: Int
+            val dstH: Int
+            val quality: FilterQuality
+            if (fit >= 1f) {
+                // El PNG cabe: se amplía con un múltiplo entero para que todos los píxeles midan lo mismo.
+                val k = floor(fit).toInt()
+                dstH = bh * k
+                dstW = (bw * k * stretch).roundToInt()
+                quality = FilterQuality.None
+            } else {
+                // El PNG es mayor que el cuadro: se reduce con filtro para no perder detalles ni saltarse píxeles.
+                dstH = (bh * fit).roundToInt().coerceAtLeast(1)
+                dstW = (bw * fit * stretch).roundToInt().coerceAtLeast(1)
+                quality = FilterQuality.High
+            }
+            drawImage(
+                image = bitmap,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(bw, bh),
+                dstOffset = IntOffset(((size.width - dstW) / 2f).roundToInt(), ((size.height - dstH) / 2f).roundToInt()),
+                dstSize = IntSize(dstW, dstH),
+                filterQuality = quality,
+            )
+        }
     }
 }
 
