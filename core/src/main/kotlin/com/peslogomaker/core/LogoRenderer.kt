@@ -100,7 +100,9 @@ object LogoRenderer {
         }
 
         val limit = LogoSizes.colorLimit(size, settings.colors)
-        val indexed = Quantizer.quantize(ArgbImage(size, size, canvas), limit, settings.dither)
+        // Escudos y logos del juego llevan alfa por entrada (bordes suaves); los kits no (opacos).
+        val pasosAlfa = if (limit <= 16) 4 else if (limit <= 128) 6 else 0
+        val indexed = Quantizer.quantize(ArgbImage(size, size, canvas), limit, settings.dither, pasosAlfa)
         return RenderedLogo(size, indexed, indexed.toArgb(), limit)
     }
 

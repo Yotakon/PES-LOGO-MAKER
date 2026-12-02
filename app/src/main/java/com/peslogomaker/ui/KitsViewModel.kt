@@ -226,7 +226,7 @@ class KitsViewModel(app: Application) : AndroidViewModel(app) {
             export = ExportState.Working()
             val res = withContext(Dispatchers.IO) {
                 runCatching {
-                    val indexed = Quantizer.quantize(img, 256, false)
+                    val indexed = Quantizer.quantize(img, 256, false, 6)
                     val png = PngWriter.write(indexed)
                     getApplication<Application>().contentResolver.openOutputStream(uri)?.use { it.write(png) }
                         ?: error("no se pudo abrir el archivo de destino")

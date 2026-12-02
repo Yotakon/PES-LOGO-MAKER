@@ -37,7 +37,13 @@ object PngWriter {
         }
         chunk(out, "PLTE", plte)
 
-        if (img.transparentIndex >= 0) {
+        val alfas = img.alphas
+        if (alfas != null) {
+            // Alfa por entrada (bordes suaves): se escribe hasta la ultima entrada no opaca.
+            var ultima = -1
+            for (i in alfas.indices) if (alfas[i] != 255) ultima = i
+            if (ultima >= 0) chunk(out, "tRNS", ByteArray(ultima + 1) { alfas[it].toByte() })
+        } else if (img.transparentIndex >= 0) {
             // Entradas 0..transparentIndex; las siguientes quedan opacas por defecto.
             val trns = ByteArray(img.transparentIndex + 1) { 0xFF.toByte() }
             trns[img.transparentIndex] = 0

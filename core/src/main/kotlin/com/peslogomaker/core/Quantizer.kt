@@ -18,8 +18,10 @@ object Quantizer {
     private const val WG = 4
     private const val WB = 2
 
-    fun quantize(img: ArgbImage, maxColors: Int, dither: Boolean): IndexedImage {
+    fun quantize(img: ArgbImage, maxColors: Int, dither: Boolean, alphaSteps: Int = 0): IndexedImage {
         require(maxColors in 2..256)
+        // Si la imagen tiene alfa parcial y se piden pasos de alfa, se cuantiza color y alfa juntos (bordes suaves).
+        if (alphaSteps >= 2 && hasPartialAlpha(img)) return quantizeAlpha(img, maxColors, alphaSteps)
         val n = img.pixels.size
         var transparent = 0
         for (p in img.pixels) if ((p ushr 24) < ALPHA_CUTOFF) transparent++
@@ -76,6 +78,117 @@ object Quantizer {
         }
         return IndexedImage(img.width, img.height, palette, if (hasTransparent) 0 else -1, indices)
     }
+
+    /** true si hay algún píxel con alfa entre 1 y 254. */
+    private fun hasPartialAlpha(img: ArgbImage): Boolean {
+        for (p in img.pixels) {
+            val a = p ushr 24
+            if (a in 1..254) return true
+        }
+        return false
+    }
+
+    /** Alfa cuantizado a [steps] niveles (0 = transparente, 1..steps). */
+    private fun nivelAlfa(a: Int, steps: Int): Int =
+        if (a <= 0) 0 else ((a * steps + 254) / 255).coerceIn(1, steps)
+
+    private fun alfaDeNivel(k: Int, steps: Int): Int = if (k <= 0) 0 else (k * 255) / steps
+
+    /**
+     * Cuantiza color y alfa a la vez: la paleta lleva entradas (color, alfa) y el borde conserva el degradado.
+     * Con 128 colores y 6 pasos de alfa caben ~20 colores; si la imagen usa menos colores, caben todos.
+     */
+    private fun quantizeAlpha(img: ArgbImage, maxColors: Int, steps: Int): IndexedImage {
+        val n = img.pixels.size
+        val transparente = img.pixels.any { (it ushr 24) == 0 }
+        val reserva = if (transparente) 1 else 0
+        val cupo = maxColors - reserva
+
+        // Histograma de (rgb, nivel de alfa).
+        val hist = LinkedHashMap<Long, Int>()
+        for (p in img.pixels) {
+            val a = p ushr 24
+            if (a == 0) continue
+            val key = ((p and 0xFFFFFF).toLong() shl 8) or nivelAlfa(a, steps).toLong()
+            hist[key] = (hist[key] ?: 0) + 1
+        }
+
+        // Colores (sin alfa) y su población.
+        val rgbHist = LinkedHashMap<Int, Int>()
+        for ((key, c) in hist) {
+            val rgb = (key shr 8).toInt()
+            rgbHist[rgb] = (rgbHist[rgb] ?: 0) + c
+        }
+        var colores: IntArray
+        if (rgbHist.size <= cupo) {
+            colores = rgbHist.keys.toIntArray()
+        } else {
+            // Cuantos colores caben dejando sitio a los pasos de alfa.
+            val cMax = maxOf(2, cupo / steps)
+            val keys = rgbHist.keys.toIntArray()
+            val counts = IntArray(keys.size) { rgbHist[keys[it]]!! }
+            colores = if (keys.size <= cMax) keys else refine(keys, counts, medianCut(keys, counts, cMax))
+        }
+
+        // Mapa rgb -> color de la paleta.
+        val colorDe = HashMap<Int, Int>()
+        for ((i, c) in colores.withIndex()) colorDe[c] = i
+        val colorIdx = IntArray(n) { -1 }
+        val nivel = IntArray(n) { 0 }
+        val cache = HashMap<Int, Int>()
+        for (i in 0 until n) {
+            val p = img.pixels[i]
+            val a = p ushr 24
+            if (a == 0) continue
+            nivel[i] = nivelAlfa(a, steps)
+            val rgb = p and 0xFFFFFF
+            colorIdx[i] = cache.getOrPut(rgb) {
+                colorDe[rgb] ?: nearest(colores, 0, (rgb shr 16) and 0xFF, (rgb shr 8) and 0xFF, rgb and 0xFF)
+            }
+        }
+
+        // Pares (color, nivel) usados, por frecuencia; si no caben, se queda(n) los más usados.
+        val pares = LinkedHashMap<Long, Int>()
+        for (i in 0 until n) {
+            if (img.pixels[i] ushr 24 == 0) continue
+            val key = (colorIdx[i].toLong() shl 8) or nivel[i].toLong()
+            pares[key] = (pares[key] ?: 0) + 1
+        }
+        val orden = pares.entries.sortedByDescending { it.value }.map { it.key }
+        val usados = orden.take(cupo)
+        val indice = HashMap<Long, Int>()
+        for ((i, key) in usados.withIndex()) indice[key] = reserva + i
+
+        val paleta = IntArray(maxColors)
+        val alfas = IntArray(maxColors) { 255 }
+        if (transparente) alfas[0] = 0
+        for ((i, key) in usados.withIndex()) {
+            val color = colores[(key shr 8).toInt()]
+            val k = (key and 0xFF).toInt()
+            paleta[reserva + i] = color
+            alfas[reserva + i] = alfaDeNivel(k, steps)
+        }
+        val salida = ByteArray(n)
+        for (i in 0 until n) {
+            if (img.pixels[i] ushr 24 == 0) { salida[i] = 0; continue }
+            val key = (colorIdx[i].toLong() shl 8) or nivel[i].toLong()
+            val idx = indice[key] ?: indice[usados.minByOrNull { otro ->
+                val c1 = colores[(key shr 8).toInt()]
+                val c2 = colores[(otro shr 8).toInt()]
+                val d = WR * sq(((c1 shr 16) and 0xFF) - ((c2 shr 16) and 0xFF)) +
+                    WG * sq(((c1 shr 8) and 0xFF) - ((c2 shr 8) and 0xFF)) +
+                    WB * sq((c1 and 0xFF) - (c2 and 0xFF)) +
+                    1000 * sq((key and 0xFF).toInt() - (otro and 0xFF).toInt())
+                d
+            }!!]!!
+            salida[i] = idx.toByte()
+        }
+        val usadas = reserva + usados.size
+        return IndexedImage(img.width, img.height, paleta.copyOf(usadas), if (transparente) 0 else -1,
+            salida, alfas.copyOf(usadas))
+    }
+
+    private fun sq(v: Int) = v * v
 
     private fun nearest(palette: IntArray, from: Int, r: Int, g: Int, b: Int): Int {
         var best = from

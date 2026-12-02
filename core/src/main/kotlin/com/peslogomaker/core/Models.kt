@@ -20,6 +20,8 @@ class IndexedImage(
     val palette: IntArray,
     val transparentIndex: Int,
     val indices: ByteArray,
+    /** Alfa de cada entrada de la paleta (0..255), o null si solo hay transparencia total en [transparentIndex]. */
+    val alphas: IntArray? = null,
 ) {
     val colorCount: Int get() = palette.size
 
@@ -30,7 +32,12 @@ class IndexedImage(
         val out = IntArray(indices.size)
         for (i in out.indices) {
             val idx = indices[i].toInt() and 0xFF
-            out[i] = if (idx == transparentIndex) 0 else (0xFF shl 24) or palette[idx]
+            if (idx == transparentIndex) {
+                out[i] = 0
+            } else {
+                val a = alphas?.getOrNull(idx) ?: 255
+                out[i] = (a shl 24) or palette[idx]
+            }
         }
         return ArgbImage(width, height, out)
     }
