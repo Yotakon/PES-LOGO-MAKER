@@ -123,8 +123,8 @@ object Quantizer {
         if (rgbHist.size <= cupo) {
             colores = rgbHist.keys.toIntArray()
         } else {
-            // Cuantos colores caben dejando sitio a los pasos de alfa.
-            val cMax = maxOf(2, cupo / steps)
+            // Si no caben todos los colores, se reduce dejando un cuarto del cupo para los bordes.
+            val cMax = maxOf(2, cupo - cupo / 4)
             val keys = rgbHist.keys.toIntArray()
             val counts = IntArray(keys.size) { rgbHist[keys[it]]!! }
             colores = if (keys.size <= cMax) keys else refine(keys, counts, medianCut(keys, counts, cMax))
@@ -147,15 +147,19 @@ object Quantizer {
             }
         }
 
-        // Pares (color, nivel) usados, por frecuencia; si no caben, se queda(n) los más usados.
-        val pares = LinkedHashMap<Long, Int>()
+        // Pares (color, nivel) usados. Primero entran todos los colores sólidos (nivel máximo) y después,
+        // con lo que sobre, los pares del borde por frecuencia: así no se pierde un color por un tono de alfa.
+        val solidos = LinkedHashMap<Long, Int>()
+        val bordes = LinkedHashMap<Long, Int>()
         for (i in 0 until n) {
             if (img.pixels[i] ushr 24 == 0) continue
             val key = (colorIdx[i].toLong() shl 8) or nivel[i].toLong()
-            pares[key] = (pares[key] ?: 0) + 1
+            if (nivel[i] >= steps) solidos[key] = (solidos[key] ?: 0) + 1 else bordes[key] = (bordes[key] ?: 0) + 1
         }
-        val orden = pares.entries.sortedByDescending { it.value }.map { it.key }
-        val usados = orden.take(cupo)
+        val usados = ArrayList<Long>(cupo)
+        usados += solidos.entries.sortedByDescending { it.value }.map { it.key }.take(cupo)
+        val resto = cupo - usados.size
+        if (resto > 0) usados += bordes.entries.sortedByDescending { it.value }.map { it.key }.take(resto)
         val indice = HashMap<Long, Int>()
         for ((i, key) in usados.withIndex()) indice[key] = reserva + i
 
