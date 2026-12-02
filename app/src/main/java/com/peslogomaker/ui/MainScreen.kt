@@ -42,9 +42,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -94,11 +97,25 @@ fun MainScreen(
     onPickFolder: () -> Unit,
     onSave: () -> Unit,
 ) {
+    var tab by remember { mutableIntStateOf(0) }
     BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-        if (maxWidth >= WIDE_BREAKPOINT) {
-            WideLayout(vm, onPickImage, onPickFolder, onSave)
-        } else {
-            NarrowLayout(vm, onPickImage, onPickFolder, onSave)
+        Column(Modifier.fillMaxSize()) {
+            Header(vm, Modifier.padding(horizontal = 16.dp))
+            TabRow(selectedTabIndex = tab) {
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Logos") })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Kits") })
+            }
+            Box(Modifier.weight(1f)) {
+                if (tab == 0) {
+                    if (maxWidth >= WIDE_BREAKPOINT) {
+                        WideLayout(vm, onPickImage, onPickFolder, onSave)
+                    } else {
+                        NarrowLayout(vm, onPickImage, onPickFolder, onSave)
+                    }
+                } else {
+                    KitsScreen()
+                }
+            }
         }
     }
 }
@@ -113,7 +130,6 @@ private fun NarrowLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolde
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Header(vm)
         PickImage(vm, onPickImage, onPickFolder)
         HudSection(vm)
         FitSection(vm)
@@ -132,7 +148,6 @@ private fun NarrowLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolde
 @Composable
 private fun WideLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolder: () -> Unit, onSave: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Header(vm)
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(
                 Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
@@ -157,9 +172,9 @@ private fun WideLayout(vm: MainViewModel, onPickImage: () -> Unit, onPickFolder:
 }
 
 @Composable
-private fun Header(vm: MainViewModel) {
+private fun Header(vm: MainViewModel, modifier: Modifier = Modifier) {
     val dark = vm.darkOverride ?: isSystemInDarkTheme()
-    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         // Título y controles en la misma línea: el título toma el espacio que sobra, los iconos van pegados a la derecha.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -174,7 +189,8 @@ private fun Header(vm: MainViewModel) {
             ThemeControls(vm, dark)
         }
         Text(
-            "Emblemas y logos en PNG indexado para PES Fan Editor, sin estirar y con el estiramiento del HUD compensado.",
+            "Emblemas y logos en PNG indexado para PES Fan Editor, sin estirar y con el estiramiento del HUD compensado. "
+                + "Y kits de PES 2011 PSP con las arrugas del juego.",
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -447,7 +463,7 @@ private fun SaveSection(vm: MainViewModel, onSave: () -> Unit) {
 
 /** Tarjeta de ancho completo: todas miden lo mismo en su columna, tengan el contenido que tengan. */
 @Composable
-private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -464,7 +480,7 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
  * (la seleccionada solo cambia de color y de grosor de borde, no de tamaño).
  */
 @Composable
-private fun OptionRow(options: List<String>, selected: Int, gap: Dp = 8.dp, onSelect: (Int) -> Unit) {
+internal fun OptionRow(options: List<String>, selected: Int, gap: Dp = 8.dp, onSelect: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
         options.forEachIndexed { i, label ->
             OptionButton(label, i == selected, { onSelect(i) }, Modifier.weight(1f))
@@ -499,7 +515,7 @@ private fun OptionButton(label: String, selected: Boolean, onClick: () -> Unit, 
 }
 
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onChange)

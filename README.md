@@ -90,6 +90,30 @@ GIF **indexados**:
 
 La app no escribe en el option file: genera los PNG y los importas con PES Fan Editor (pestaña Emblems / Logos).
 
+## Pestaña Kits (PES 2011 PSP)
+
+La app tiene dos pestañas: **Logos** y **Kits**. La de Kits lleva un kit al formato que usa PES 2011 de PSP en la
+textura del uniforme (atlas de 512×256) y le aplica las **arrugas del propio juego**:
+
+1. **Elegir imagen del kit**: un PNG de 512×256 (el formato del juego) o de 1024×512 (los kits de PC de PES 2011, que
+   usan las mismas cuatro celdas al doble: se reducen solos).
+2. La vista previa muestra el resultado y, si quieres, las **guías de las celdas** del atlas (camiseta, mangas,
+   pantalón y medias). Fronteras medidas en el juego: `x = 303`, `y = 143`.
+3. **Arrugas del juego**: multiplica el kit por una máscara sacada de las texturas del propio PES 2011 (conserva los
+   colores y añade las sombras de la tela). Se puede ajustar la fuerza y activar el tramado para que la paleta no saque
+   bandas.
+4. **Guardar PNG indexado**: `nombre_kit_512x256.png`, con 256 colores como máximo.
+
+El PNG se puede usar en el GDB de Kitserver11 (`GDB/uni/<equipo>/<pa|pb|ga|gb>/shirt.png`) o convertirlo a una entrada
+`0TEXT.cpk` con `pes2011-ramdump/tools/kits/build_uni_2011.py`.
+
+`arrugas_psp.png` no es código: es una máscara de sombras generada a partir de las texturas del PES 2011 del usuario
+(no se distribuye ninguna textura del juego, solo el gris de las arrugas).
+
+El atlas, las arrugas y el formato están medidos del juego y documentados en el repositorio PES-PSP
+(`kitserver11/docs/estructura-gdb.md`, `kitserver11/docs/atlas_kit.json`, `kitserver11/tools/atlas_kit.py` y
+`pes2011-ramdump/tools/kits/arrugas.py`). La máscara va en `app/src/main/res/drawable-nodpi/arrugas_psp.png`.
+
 ## Actualizar la app
 
 La app **no se actualiza sola**: no tiene permiso de internet ni de instalar aplicaciones. Para pasar a una versión
@@ -140,7 +164,8 @@ Si el certificado del APK no coincide con la huella SHA-256 de la sección "Firm
 
 ## Estructura
 
-- `core/`: Kotlin puro, sin Android. Reescalado, reducción de colores y escritor de PNG indexado.
+- `core/`: Kotlin puro, sin Android. Reescalado, reducción de colores, escritor de PNG indexado y el atlas de kit
+  (`Kit.kt`: celdas 512×256 de PES 2011 PSP y multiplicación por la máscara de arrugas).
 - `app/`: interfaz Compose y exportación (selector de archivos del sistema).
 
 ## Licencia
