@@ -99,6 +99,7 @@ fun MainScreen(
 ) {
     var tab by remember { mutableIntStateOf(0) }
     BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        val wide = maxWidth >= WIDE_BREAKPOINT
         Column(Modifier.fillMaxSize()) {
             Header(vm, Modifier.padding(horizontal = 16.dp))
             TabRow(selectedTabIndex = tab) {
@@ -107,7 +108,7 @@ fun MainScreen(
             }
             Box(Modifier.weight(1f)) {
                 if (tab == 0) {
-                    if (maxWidth >= WIDE_BREAKPOINT) {
+                    if (wide) {
                         WideLayout(vm, onPickImage, onPickFolder, onSave)
                     } else {
                         NarrowLayout(vm, onPickImage, onPickFolder, onSave)

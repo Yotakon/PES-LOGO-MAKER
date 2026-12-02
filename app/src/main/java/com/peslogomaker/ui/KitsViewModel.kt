@@ -178,7 +178,7 @@ class KitsViewModel(app: Application) : AndroidViewModel(app) {
                     val png = PngWriter.write(indexed)
                     getApplication<Application>().contentResolver.openOutputStream(uri)?.use { it.write(png) }
                         ?: error("no se pudo abrir el archivo de destino")
-                    "$suggestedFileName() (${indexed.colorCount} colores, ${indexed.width}×${indexed.height})"
+                    "${suggestedFileName()} (${indexed.colorCount} colores, ${indexed.width}×${indexed.height})"
                 }
             }
             export = res.fold(
