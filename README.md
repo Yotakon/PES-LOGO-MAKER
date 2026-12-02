@@ -64,6 +64,16 @@ por ese factor dentro del cuadrado, de modo que al estirarse recupera su forma. 
 ocupa 48×64 dentro de un lienzo de 64×64. Las opciones son Ninguno (×1), 16:9 (×1,33), 16:10 (×1,20) u otro factor
 entre 1 y 2. La vista previa "En el HUD" muestra el resultado estirado.
 
+### Alfa suave (bordes sin dientes de sierra)
+
+Los escudos y logos del juego llevan **alfa por entrada de paleta** (el escudo de 128 colores admite 256 entradas RGBA,
+pero el juego usa las 128 primeras): los 30 escudos hechos en el editor del juego usan transparente + 6 pasos de alfa
+(0, 42, 86, 128, 170, 213, 255). Un PNG con transparencia de 1 bit sale con escalones al reducirlo a 64×64.
+
+La app cuantiza **color y alfa juntos**: reserva varios pasos de alfa para el borde (6 en 128 colores, 4 en 16) y
+escribe el alfa de cada entrada en el `tRNS` del PNG. En un escudo típico de pocos colores caben todos; si hay muchos,
+reduce los colores para dejar sitio al alfa. Los kits son opacos, así que no cambian.
+
 ### Formato y colores
 
 Los límites salen del código de PES Fan Editor 5.08 (`FlagPanel`, `ImagePanel`, `Flags`, `Logos`), que importa PNG o
