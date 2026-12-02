@@ -102,7 +102,7 @@ textura del uniforme (atlas de 512×256) y le aplica las **arrugas del propio ju
 3. **Arrugas del juego**: multiplica el kit por una máscara sacada de las texturas del propio PES 2011 (conserva los
    colores y añade las sombras de la tela). Se puede ajustar la fuerza y activar el tramado para que la paleta no saque
    bandas.
-4. **Guardar PNG indexado**: `nombre_kit_512x256.png`, con 256 colores como máximo.
+4. **Guardar PNG indexado**: `nombre.png` (ponle `shirt` o `all` si va al GDB de Kitserver11), con 256 colores como máximo.
 
 El PNG se puede usar en el GDB de Kitserver11 (`GDB/uni/<equipo>/<pa|pb|ga|gb>/shirt.png`) o convertirlo a una entrada
 `0TEXT.cpk` con `pes2011-ramdump/tools/kits/build_uni_2011.py`.

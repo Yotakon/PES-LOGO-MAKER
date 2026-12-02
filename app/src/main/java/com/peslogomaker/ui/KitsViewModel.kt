@@ -161,7 +161,7 @@ class KitsViewModel(app: Application) : AndroidViewModel(app) {
         return img to name
     }
 
-    fun suggestedFileName(): String = "${baseName.ifBlank { "kit" }}_kit_512x256.png"
+    fun suggestedFileName(): String = "${baseName.ifBlank { "kit" }}.png"
 
     /** Guarda la vista previa como PNG indexado (256 colores). */
     fun exportTo(uri: Uri) {
