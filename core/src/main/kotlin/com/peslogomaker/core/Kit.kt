@@ -76,6 +76,88 @@ object KitProcessor {
         return ArgbImage(kit.width, kit.height, out)
     }
 
+    /**
+     * Convierte un kit blanco (con las arrugas) en mascara: luminancia, normalizada por celda
+     * y con [detalle] px de paso alto (0 = tal cual). Es la capa que se multiplica.
+     */
+    fun mascaraDesdeBlanco(blanco: ArgbImage, detalle: Int = 0, clamp: Int = 26): ArgbImage {
+        val g = aAtlas(blanco, ResizeFilter.BILINEAR)
+        val lum = IntArray(g.pixels.size)
+        for (i in lum.indices) {
+            val p = g.pixels[i]
+            lum[i] = (((p shr 16) and 0xFF) * 299 + ((p shr 8) and 0xFF) * 587 + (p and 0xFF) * 114) / 1000
+        }
+        var m = ArgbImage(g.width, g.height, lum.map { (0xFF shl 24) or (it shl 16) or (it shl 8) or it }.toIntArray())
+        m = normalizarCeldas(m)
+        if (detalle > 0) m = pasoAlto(m, detalle, clamp)
+        return m
+    }
+
+    /** Paso alto de [radio] px: deja las arrugas finas y quita el color/manchas grandes. */
+    fun pasoAlto(mask: ArgbImage, radio: Int, clamp: Int = 26): ArgbImage {
+        val w = mask.width
+        val h = mask.height
+        val lum = IntArray(w * h)
+        for (i in lum.indices) lum[i] = mask.pixels[i] and 0xFF
+        val blur = boxBlur(lum, w, h, radio)
+        val out = IntArray(w * h)
+        for (i in out.indices) {
+            val v = (255.0 + 3.0 * (lum[i] - blur[i])).toInt().coerceIn(255 - clamp, 255)
+            out[i] = (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+        }
+        return ArgbImage(w, h, out)
+    }
+
+    /** Escala cada celda del atlas para que su media sea [objetivo] (una mascara no oscurece de mas). */
+    fun normalizarCeldas(mask: ArgbImage, objetivo: Int = 255): ArgbImage {
+        val out = mask.pixels.copyOf()
+        for (c in KitAtlas.CELDAS) {
+            val x1 = c.x1.coerceAtMost(mask.width)
+            val y1 = c.y1.coerceAtMost(mask.height)
+            var suma = 0L
+            var n = 0
+            for (y in c.y0 until y1) for (x in c.x0 until x1) {
+                suma += out[y * mask.width + x] and 0xFF
+                n++
+            }
+            if (n == 0) continue
+            val f = objetivo.toDouble() / (suma.toDouble() / n)
+            for (y in c.y0 until y1) for (x in c.x0 until x1) {
+                val i = y * mask.width + x
+                val v = ((out[i] and 0xFF) * f).toInt().coerceIn(0, 255)
+                out[i] = (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+            }
+        }
+        return ArgbImage(mask.width, mask.height, out)
+    }
+
+    /** Desenfoque de caja separable (dos pasadas) sobre un canal de 8 bits. */
+    private fun boxBlur(src: IntArray, w: Int, h: Int, radio: Int): IntArray {
+        val r = radio.coerceAtLeast(1)
+        val tmp = IntArray(w * h)
+        val out = IntArray(w * h)
+        for (y in 0 until h) {
+            var suma = 0
+            val base = y * w
+            for (x in -r..r) suma += src[base + x.coerceIn(0, w - 1)]
+            for (x in 0 until w) {
+                tmp[base + x] = suma / (2 * r + 1)
+                suma -= src[base + (x - r).coerceIn(0, w - 1)]
+                suma += src[base + (x + r + 1).coerceIn(0, w - 1)]
+            }
+        }
+        for (x in 0 until w) {
+            var suma = 0
+            for (y in -r..r) suma += tmp[y.coerceIn(0, h - 1) * w + x]
+            for (y in 0 until h) {
+                out[y * w + x] = suma / (2 * r + 1)
+                suma -= tmp[(y - r).coerceIn(0, h - 1) * w + x]
+                suma += tmp[(y + r + 1).coerceIn(0, h - 1) * w + x]
+            }
+        }
+        return out
+    }
+
     private val BAYER4 = arrayOf(
         intArrayOf(0, 8, 2, 10),
         intArrayOf(12, 4, 14, 6),

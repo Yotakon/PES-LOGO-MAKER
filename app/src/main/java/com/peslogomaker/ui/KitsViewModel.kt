@@ -35,9 +35,17 @@ data class KitSettings(
     val dither: Boolean = true,
     /** Dibuja las fronteras de las celdas en la vista previa. */
     val guias: Boolean = true,
+    /** Paso alto extra sobre la mascara, en px (0 = tal cual, 4 = medio, 8 = fino). */
+    val detalle: Int = 0,
 ) {
     companion object {
         val FUERZAS = listOf(0.7, 1.0, 1.3, 1.6, 2.0)
+        val DETALLES = listOf(0, 4, 8)
+        fun nombreDetalle(v: Int) = when (v) {
+            0 -> "Suave"
+            4 -> "Medio"
+            else -> "Fino"
+        }
     }
 }
 
@@ -46,6 +54,7 @@ private data class Job(
     val arrugas: Boolean,
     val fuerza: Double,
     val dither: Boolean,
+    val detalle: Int,
 )
 
 class KitsViewModel(app: Application) : AndroidViewModel(app) {
@@ -71,8 +80,27 @@ class KitsViewModel(app: Application) : AndroidViewModel(app) {
     /** Mascara de arrugas: kit blanco sacado de las texturas del propio juego. */
     private val mascara: ArgbImage? by lazy { cargarMascara() }
 
-    /** false si la mascara no se pudo leer (la app sigue funcionando sin arrugas). */
-    val tieneMascara: Boolean get() = mascara != null
+    /** Kit blanco elegido por el usuario (sustituye a la mascara del juego). */
+    var mascaraPropia by mutableStateOf<ArgbImage?>(null)
+        private set
+    var mascaraLabel by mutableStateOf("")
+
+    /** false si no hay mascara que aplicar (la app sigue funcionando sin arrugas). */
+    val tieneMascara: Boolean get() = mascaraPropia != null || mascara != null
+
+    /** Mascara ya preparada para un detalle dado (se cachea, que el paso alto cuesta). */
+    private var mascaraCache: ArgbImage? = null
+    private var mascaraCacheKey: Pair<Int, Int>? = null
+
+    private fun mascaraPara(detalle: Int): ArgbImage? {
+        val base = mascaraPropia ?: mascara ?: return null
+        val key = System.identityHashCode(base) to detalle
+        if (mascaraCache != null && mascaraCacheKey == key) return mascaraCache
+        val m = if (detalle > 0) KitProcessor.pasoAlto(KitProcessor.normalizarCeldas(base), detalle) else base
+        mascaraCache = m
+        mascaraCacheKey = key
+        return m
+    }
 
     private fun cargarMascara(): ArgbImage? = runCatching {
         val bmp = BitmapFactory.decodeResource(getApplication<Application>().resources, R.drawable.arrugas_psp)
@@ -87,7 +115,7 @@ class KitsViewModel(app: Application) : AndroidViewModel(app) {
     @OptIn(FlowPreview::class)
     private fun startPreviewLoop() {
         viewModelScope.launch {
-            snapshotFlow { Job(source, settings.arrugas, settings.fuerza, settings.dither) }
+            snapshotFlow { Job(source, settings.arrugas, settings.fuerza, settings.dither, settings.detalle) }
                 .debounce(80)
                 .collectLatest { job ->
                     val src = job.source
@@ -96,7 +124,7 @@ class KitsViewModel(app: Application) : AndroidViewModel(app) {
                     } else {
                         working = true
                         preview = withContext(Dispatchers.Default) {
-                            procesar(src, job.arrugas, job.fuerza, job.dither)
+                            procesar(src, job.arrugas, job.fuerza, job.dither, job.detalle)
                         }
                         working = false
                     }
@@ -108,11 +136,35 @@ class KitsViewModel(app: Application) : AndroidViewModel(app) {
         startPreviewLoop()
     }
 
-    private fun procesar(src: ArgbImage, arrugas: Boolean, fuerza: Double, dither: Boolean): ArgbImage {
+    private fun procesar(src: ArgbImage, arrugas: Boolean, fuerza: Double, dither: Boolean, detalle: Int): ArgbImage {
         var img = KitProcessor.aAtlas(src, ResizeFilter.BICUBIC)
-        val m = mascara
-        if (arrugas && m != null) img = KitProcessor.arrugas(img, m, fuerza, dither)
+        val m = if (arrugas) mascaraPara(detalle) else null
+        if (m != null) img = KitProcessor.arrugas(img, m, fuerza, dither)
         return img
+    }
+
+    /** Carga un kit blanco (PNG 512x256 o 1024x512) para usarlo como mascara. */
+    fun loadMascara(uri: Uri) {
+        viewModelScope.launch {
+            error = null
+            val res = withContext(Dispatchers.IO) { runCatching { decode(uri) } }
+            res.onSuccess { (img, name) ->
+                mascaraPropia = KitProcessor.mascaraDesdeBlanco(img, 0)
+                mascaraLabel = "$name (${img.width}×${img.height})"
+                mascaraCache = null
+                mascaraCacheKey = null
+                export = ExportState.Idle
+            }.onFailure {
+                error = "No se pudo abrir el kit blanco: ${it.message ?: "formato no admitido"}"
+            }
+        }
+    }
+
+    fun usarMascaraDelJuego() {
+        mascaraPropia = null
+        mascaraLabel = ""
+        mascaraCache = null
+        mascaraCacheKey = null
     }
 
     fun loadImage(uri: Uri) {
@@ -165,7 +217,7 @@ class KitsViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Guarda la vista previa como PNG indexado (256 colores). */
     fun exportTo(uri: Uri) {
-        val img = source?.let { procesar(it, settings.arrugas, settings.fuerza, settings.dither) } ?: preview
+        val img = source?.let { procesar(it, settings.arrugas, settings.fuerza, settings.dither, settings.detalle) } ?: preview
         if (img == null) {
             export = ExportState.Failed("Elige antes un kit.")
             return

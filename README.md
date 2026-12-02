@@ -99,16 +99,19 @@ textura del uniforme (atlas de 512×256) y le aplica las **arrugas del propio ju
    usan las mismas cuatro celdas al doble: se reducen solos).
 2. La vista previa muestra el resultado y, si quieres, las **guías de las celdas** del atlas (camiseta, mangas,
    pantalón y medias). Fronteras medidas en el juego: `x = 303`, `y = 143`.
-3. **Arrugas del juego**: multiplica el kit por una máscara sacada de las texturas del propio PES 2011 (conserva los
-   colores y añade las sombras de la tela). Se puede ajustar la fuerza y activar el tramado para que la paleta no saque
-   bandas.
+3. **Arrugas**: multiplica el kit por una máscara (conserva los colores y añade las sombras de la tela). Dos fuentes:
+   **Del juego** (máscara de paso alto sacada de las texturas de PES 2011) o **Mi kit blanco** (un PNG con las arrugas,
+   512×256 o 1024×512, que se usa como capa). Se ajustan el **Detalle** (paso alto: suave/medio/fino), la **Fuerza** y el
+   **Tramado** (para que la paleta de 256 colores no saque bandas).
 4. **Guardar PNG indexado**: `nombre.png` (ponle `shirt` o `all` si va al GDB de Kitserver11), con 256 colores como máximo.
 
 El PNG se puede usar en el GDB de Kitserver11 (`GDB/uni/<equipo>/<pa|pb|ga|gb>/shirt.png`) o convertirlo a una entrada
 `0TEXT.cpk` con `pes2011-ramdump/tools/kits/build_uni_2011.py`.
 
 `arrugas_psp.png` no es código: es una máscara de sombras generada a partir de las texturas del PES 2011 del usuario
-(no se distribuye ninguna textura del juego, solo el gris de las arrugas).
+(no se distribuye ninguna textura del juego, solo el gris de las arrugas). Se genera con
+`pes2011-ramdump/tools/kits/arrugas.py blanco --detalle 6 --clamp 26` (paso alto + mediana de 15 kits para quitar los
+logos). Un kit blanco propio suele dar mejor resultado: sin fantasmas de patrocinadores.
 
 El atlas, las arrugas y el formato están medidos del juego y documentados en el repositorio PES-PSP
 (`kitserver11/docs/estructura-gdb.md`, `kitserver11/docs/atlas_kit.json`, `kitserver11/tools/atlas_kit.py` y

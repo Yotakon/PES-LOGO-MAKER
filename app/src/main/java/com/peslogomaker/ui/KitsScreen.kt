@@ -55,6 +55,9 @@ fun KitsScreen() {
     val saveKit = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
         if (uri != null) vm.exportTo(uri)
     }
+    val pickMask = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) vm.loadMascara(uri)
+    }
     BoxWithConstraints(Modifier.fillMaxSize().padding(16.dp)) {
         val wide = maxWidth >= 600.dp
         if (!wide) {
@@ -64,7 +67,7 @@ fun KitsScreen() {
             ) {
                 KitPick(vm) { pickKit.launch("image/*") }
                 KitPreview(vm)
-                KitOptions(vm)
+                KitOptions(vm) { pickMask.launch("image/*") }
                 KitSave(vm) { saveKit.launch(vm.suggestedFileName()) }
             }
         } else {
@@ -77,7 +80,7 @@ fun KitsScreen() {
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     KitPick(vm) { pickKit.launch("image/*") }
-                    KitOptions(vm)
+                    KitOptions(vm) { pickMask.launch("image/*") }
                     KitSave(vm) { saveKit.launch(vm.suggestedFileName()) }
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -154,20 +157,33 @@ private fun KitCanvas(bmp: ImageBitmap, guias: Boolean, modifier: Modifier = Mod
 }
 
 @Composable
-private fun KitOptions(vm: KitsViewModel) {
+private fun KitOptions(vm: KitsViewModel, onPickMask: () -> Unit) {
     val s = vm.settings
     Section("Arrugas") {
-        SwitchRow("Arrugas del juego", s.arrugas) { vm.settings = vm.settings.copy(arrugas = it) }
+        SwitchRow("Arrugas", s.arrugas) { vm.settings = vm.settings.copy(arrugas = it) }
         if (!vm.tieneMascara) {
             Text("No se pudo cargar la máscara de arrugas.", color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall)
         }
-        Text(
-            "Multiplica el kit por la máscara de arrugas sacada de las texturas del propio juego: " +
-                "conserva los colores y añade las sombras de la tela.",
-            style = MaterialTheme.typography.bodySmall,
-        )
         if (s.arrugas) {
+            Text("Máscara", style = MaterialTheme.typography.labelLarge)
+            OptionRow(listOf("Del juego", "Mi kit blanco"), if (vm.mascaraPropia == null) 0 else 1) { i ->
+                if (i == 0) vm.usarMascaraDelJuego() else onPickMask()
+            }
+            if (vm.mascaraLabel.isNotEmpty()) {
+                Text("Blanco: ${vm.mascaraLabel}", style = MaterialTheme.typography.bodySmall)
+            }
+            Text(
+                "Multiplica el kit por la máscara y conserva sus colores. «Del juego» sale de las texturas " +
+                    "del propio PES 2011; «Mi kit blanco» usa el PNG que elijas (512×256 o 1024×512).",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text("Detalle", style = MaterialTheme.typography.labelLarge)
+            val detalles = KitSettings.DETALLES
+            OptionRow(detalles.map { KitSettings.nombreDetalle(it) },
+                detalles.indexOf(s.detalle).coerceAtLeast(0)) {
+                vm.settings = vm.settings.copy(detalle = detalles[it])
+            }
             Text("Fuerza", style = MaterialTheme.typography.labelLarge)
             val fuerzas = KitSettings.FUERZAS
             OptionRow(fuerzas.map { fmt(it) }, fuerzas.indexOfFirst { it == s.fuerza }.coerceAtLeast(0)) {
