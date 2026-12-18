@@ -195,12 +195,18 @@ conserva intacto.
 1. **Abrir logos.p6pak** (el archivo generado con `tools/logos_pack.py from-iso <ISO> assets/logos.p6pak`
    en el repo del port).
 2. Elige una bandera o escudo en la rejilla (por id).
-3. **Elegir imagen** (PNG/JPG/WebP), ajusta estiramiento HUD, Entero/Llenar, recorte y colores (16–255)
-   y pulsa **Aplicar al logo**. El resultado se ve a 64×64; al guardar se deriva también la versión 32×32.
+3. **Elegir imagen** (PNG/JPG/WebP), ajusta estiramiento HUD, Entero/Llenar, recorte y colores (16–255;
+   con 128 basta para la paleta compartida) y pulsa **Aplicar al logo**. Se conservan los **pasos de
+   alfa suave** de los bordes; opcionalmente puedes elegir una **imagen 32×32** propia para el banco
+   pequeño (si no, se reduce la de 64×64).
 4. **Guardar logos.p6pak**: reconstruye ambos bancos `.flg` y el P6PAK con CRC. Copia el archivo a
    `/storage/emulated/0/PES6Recomp/assets/logos.p6pak` (o `$PES6_IO_ROOT/assets/logos.p6pak` en
    escritorio).
 
-Límites del formato: cada banco comparte **una sola paleta de 256 entradas** (índice 0 transparente →
-255 colores opacos) entre todas sus banderas y escudos; el port usa transparencia binaria (alfa ≥ 128
-opaco). El contenedor pesa ~296 KB con los logos originales.
+Sustitución determinista, sin re-cuantizar todo el banco: los streams zlib y las entradas de paleta
+usadas por los demás logos se conservan byte a byte; el logo nuevo usa coincidencias exactas RGBA y
+solo huecos libres. Si la paleta compartida está llena (el banco de 32×32 usa las 255 entradas), solo
+los píxeles del logo sustituido se asignan a la entrada RGBA más cercana, avisando en pantalla; ningún
+otro logo ni byte de su paleta cambia (evita los colores raros/bordes verdes típicos de GGS). Cada
+banco comparte **256 entradas** (índice 0 transparente → 255 RGBA útiles) con alfa por entrada (el
+`.flg` guarda alfa 0..128 → alfa efectivo `min(255, 2*a)`). El contenedor pesa ~296 KB.

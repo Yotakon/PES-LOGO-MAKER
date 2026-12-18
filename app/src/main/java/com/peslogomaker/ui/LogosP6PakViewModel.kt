@@ -47,12 +47,19 @@ class LogosP6PakViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var sourceLabel by mutableStateOf("")
         private set
+    /** Imagen 32×32 opcional para el banco pequeño (si no, se reduce la de 64×64). */
+    var source32 by mutableStateOf<ArgbImage?>(null)
+        private set
+    var source32Label by mutableStateOf("")
+        private set
     var settings by mutableStateOf(LogoSettings(colors = 128))
     var preview by mutableStateOf<RenderedLogo?>(null)
         private set
     var rendering by mutableStateOf(false)
         private set
     var applied by mutableStateOf(false)
+        private set
+    var appliedMessage by mutableStateOf("")
         private set
 
     var export by mutableStateOf<ExportState>(ExportState.Idle)
@@ -72,7 +79,7 @@ class LogosP6PakViewModel(app: Application) : AndroidViewModel(app) {
                             LogoRenderer.render(
                                 src, 64, s,
                                 colorLimit = s.colors.coerceIn(2, 255),
-                                softAlpha = false,
+                                softAlpha = true,
                             )
                         }
                         rendering = false
@@ -105,8 +112,11 @@ class LogosP6PakViewModel(app: Application) : AndroidViewModel(app) {
                 if (selectedId !in set.logoIds) selectedId = set.logoIds.firstOrNull() ?: 0
                 source = null
                 sourceLabel = ""
+                source32 = null
+                source32Label = ""
                 preview = null
                 applied = false
+                appliedMessage = ""
                 export = ExportState.Idle
             }.onFailure {
                 error = "No se pudo abrir el P6PAK: ${it.message ?: "formato no admitido"}"
@@ -130,6 +140,7 @@ class LogosP6PakViewModel(app: Application) : AndroidViewModel(app) {
                 source = img
                 sourceLabel = "$name (${img.width}×${img.height})"
                 applied = false
+                appliedMessage = ""
                 export = ExportState.Idle
             }.onFailure {
                 error = "No se pudo abrir la imagen: ${it.message ?: "formato no admitido"}"
@@ -137,13 +148,36 @@ class LogosP6PakViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun loadImage32(uri: Uri) {
+        viewModelScope.launch {
+            error = null
+            val res = withContext(Dispatchers.IO) { runCatching { decode(uri) } }
+            res.onSuccess { (img, name) ->
+                source32 = img
+                source32Label = "$name (${img.width}×${img.height})"
+                applied = false
+                appliedMessage = ""
+                export = ExportState.Idle
+            }.onFailure {
+                error = "No se pudo abrir la imagen 32×32: ${it.message ?: "formato no admitido"}"
+            }
+        }
+    }
+
     fun applyToLogo() {
         val set = logos ?: return
         val p = preview ?: return
-        runCatching { set.update(selectedId, p.preview) }
-            .onSuccess {
+        runCatching { set.update(selectedId, p.preview, source32) }
+            .onSuccess { ch ->
                 revision++
                 applied = true
+                appliedMessage = buildString {
+                    append("Cambio aplicado al logo ${selectedId}: paleta reutilizada=${ch.reused}, nuevas=${ch.added}")
+                    if (ch.approximated > 0) {
+                        append(", aproximadas=${ch.approximated} (paleta compartida llena; " +
+                            "solo cambiaron píxeles de este logo)")
+                    }
+                }
                 export = ExportState.Idle
             }
             .onFailure { error = it.message ?: "no se pudo aplicar el logo" }

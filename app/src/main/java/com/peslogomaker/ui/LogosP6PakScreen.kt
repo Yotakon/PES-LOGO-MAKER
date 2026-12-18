@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,6 +61,9 @@ fun LogosP6PakScreen() {
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) vm.loadImage(uri)
     }
+    val pickImage32 = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) vm.loadImage32(uri)
+    }
     BoxWithConstraints(Modifier.fillMaxSize().padding(16.dp)) {
         val wide = maxWidth >= 600.dp
         if (!wide) {
@@ -71,7 +75,7 @@ fun LogosP6PakScreen() {
                 if (vm.logos != null) {
                     P6PakPicker(vm)
                     P6PakSelected(vm)
-                    P6PakEdit(vm) { pickImage.launch("image/*") }
+                    P6PakEdit(vm, { pickImage.launch("image/*") }, { pickImage32.launch("image/*") })
                     P6PakSave(vm) { saveP6Pak.launch(vm.fileName.ifEmpty { "logos.p6pak" }) }
                 }
             }
@@ -92,7 +96,7 @@ fun LogosP6PakScreen() {
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (vm.logos != null) {
-                        P6PakEdit(vm) { pickImage.launch("image/*") }
+                        P6PakEdit(vm, { pickImage.launch("image/*") }, { pickImage32.launch("image/*") })
                         P6PakSave(vm) { saveP6Pak.launch(vm.fileName.ifEmpty { "logos.p6pak" }) }
                     }
                 }
@@ -186,7 +190,7 @@ private fun P6PakSelected(vm: LogosP6PakViewModel) {
 }
 
 @Composable
-private fun P6PakEdit(vm: LogosP6PakViewModel, onPickImage: () -> Unit) {
+private fun P6PakEdit(vm: LogosP6PakViewModel, onPickImage: () -> Unit, onPickImage32: () -> Unit) {
     val s = vm.settings
     Section("Cambiar logo ${vm.selectedId}") {
         Button(onClick = onPickImage, modifier = Modifier.fillMaxWidth()) { Text("Elegir imagen") }
@@ -194,10 +198,16 @@ private fun P6PakEdit(vm: LogosP6PakViewModel, onPickImage: () -> Unit) {
             Text("Imagen: ${vm.sourceLabel}", style = MaterialTheme.typography.bodySmall)
         } else {
             Text(
-                "Elige un PNG/JPG/WebP del escudo o bandera; se ajusta a 64×64 (y se reduce a 32×32 " +
-                    "para el banco pequeño).",
+                "Elige un PNG/JPG/WebP del escudo o bandera; se ajusta a 64×64 con alfa suave. " +
+                    "Para el banco de 32×32 se reduce esta imagen salvo que elijas una 32×32 propia.",
                 style = MaterialTheme.typography.bodySmall,
             )
+        }
+        OutlinedButton(onClick = onPickImage32, modifier = Modifier.fillMaxWidth()) {
+            Text("Elegir imagen 32×32 (opcional)")
+        }
+        if (vm.source32Label.isNotEmpty()) {
+            Text("Imagen 32×32: ${vm.source32Label}", style = MaterialTheme.typography.bodySmall)
         }
         val presets = listOf("Ninguno" to 1.0, "16:9" to 4.0 / 3.0, "16:10" to 1.2)
         val presetIndex = presets.indexOfFirst { abs(s.hudStretch - it.second) < 1e-6 }
@@ -213,8 +223,8 @@ private fun P6PakEdit(vm: LogosP6PakViewModel, onPickImage: () -> Unit) {
             vm.settings = s.copy(colors = colorOpts[it])
         }
         Text(
-            "Colores máximos de este logo (la paleta compartida del banco admite 255 colores en total entre " +
-                "todas las banderas y escudos; el juego usa transparencia binaria).",
+            "Colores máximos de este logo. Los logos ajenos no se tocan: sus colores y alfa quedan congelados " +
+                "en la paleta compartida (255 entradas por banco); el alfa por pasos se conserva.",
             style = MaterialTheme.typography.bodySmall,
         )
         val p = vm.preview
@@ -235,7 +245,7 @@ private fun P6PakEdit(vm: LogosP6PakViewModel, onPickImage: () -> Unit) {
         ) { Text("Aplicar al logo ${vm.selectedId}") }
         if (vm.applied) {
             Text(
-                "Cambio aplicado al logo ${vm.selectedId} (aún sin guardar en el archivo).",
+                vm.appliedMessage.ifEmpty { "Cambio aplicado al logo ${vm.selectedId} (aún sin guardar)." },
                 style = MaterialTheme.typography.bodySmall,
             )
         }

@@ -6,13 +6,22 @@ import java.util.zip.Deflater
 import java.util.zip.Inflater
 import kotlin.math.min
 
+/** Cambios de paleta al sustituir un logo (para avisar si hubo que aproximar colores). */
+class LogoChange(val reused: Int, val added: Int, val approximated: Int)
+
 /**
  * Contenedor P6PAK de logos de PES6 RECOMP PSP (`assets/logos.p6pak`, docs/80 de PES6-RECOMP-PSP).
  *
  * El P6PAK v1 ("P6PK") lleva dos entradas type=5 CREST: id 2350 = banco .flg de 64×64 y id 2347 =
  * banco .flg de 32×32 (ambos con banderas 0..114 + escudos 115..285 + 12 logos «otros» que no se
- * editan). Cada banco comparte una única paleta de 256 entradas (índice 0 transparente, 255 colores
- * opacos) entre banderas y escudos; al guardar se cuantizan juntos con [Quantizer.quantizeShared].
+ * editan). La paleta es compartida entre banderas y escudos de cada banco: 256 entradas con alfa
+ * por entrada (el .flg guarda alfa 0..0x80; el efectivo es min(255, 2*a)) y el índice 0 transparente.
+ *
+ * Las sustituciones son deterministas y locales: los streams zlib de los demás logos y las
+ * entradas de paleta que usan se conservan byte a byte; el logo nuevo usa coincidencias exactas
+ * RGBA y solo ocupa huecos libres. Si la paleta compartida está llena (el banco de 32×32 usa las
+ * 255 entradas), solo los píxeles del logo sustituido se asignan a la entrada RGBA más cercana;
+ * ningún otro logo ni byte de su paleta cambia.
  */
 class LogosP6Pak private constructor(
     private val bank64: FlgBank,
@@ -32,22 +41,40 @@ class LogosP6Pak private constructor(
     /** Imagen actual del logo: 64×64 si el banco grande lo tiene, si no 32×32 (ids 283/284). */
     fun image(id: Int): ArgbImage? = imgs64[id] ?: imgs32[id]
 
-    /** Sustituye el logo [id] por [image64] (64×64 RGBA) y actualiza su versión de 32×32 si existe. */
-    fun update(id: Int, image64: ArgbImage) {
+    /**
+     * Sustituye el logo [id] por [image64] (RGBA) y, para el banco de 32×32, por [image32] si se da
+     * (32×32) o una reducción de [image64]. Conserva alfa y el resto de logos sin cambios.
+     */
+    fun update(id: Int, image64: ArgbImage, image32: ArgbImage? = null): LogoChange {
         if (!imgs64.containsKey(id) && !imgs32.containsKey(id)) error("logo $id inexistente en el P6PAK")
-        if (imgs64.containsKey(id)) imgs64[id] = image64
-        if (imgs32.containsKey(id)) {
-            imgs32[id] = if (image64.width == 32 && image64.height == 32) image64
-            else Resampler.resize(image64, 0, 0, image64.width, image64.height, 32, 32, ResizeFilter.BILINEAR)
+        var reused = 0
+        var added = 0
+        var approximated = 0
+        if (imgs64.containsKey(id)) {
+            val st = bank64.replaceLogo(id, image64)
+            reused += st.reused
+            added += st.added
+            approximated += st.approximated
+            imgs64[id] = image64
         }
+        if (imgs32.containsKey(id)) {
+            val img32 = when {
+                image32 != null && image32.width == 32 && image32.height == 32 -> image32
+                image32 != null -> Resampler.resize(image32, 0, 0, image32.width, image32.height, 32, 32, ResizeFilter.BILINEAR)
+                image64.width == 32 && image64.height == 32 -> image64
+                else -> Resampler.resize(image64, 0, 0, image64.width, image64.height, 32, 32, ResizeFilter.BILINEAR)
+            }
+            val st = bank32.replaceLogo(id, img32)
+            reused += st.reused
+            added += st.added
+            approximated += st.approximated
+            imgs32[id] = img32
+        }
+        return LogoChange(reused, added, approximated)
     }
 
-    /** Reconstruye los dos bancos .flg y devuelve el P6PAK v1 completo (listo para `assets/logos.p6pak`). */
-    fun toBytes(): ByteArray {
-        val b64 = buildBank(bank64, imgs64)
-        val b32 = buildBank(bank32, imgs32)
-        return writeP6Pak(mapOf(2347 to b32, 2350 to b64))
-    }
+    /** Devuelve el P6PAK v1 completo con los bancos actuales (CRC32 en el índice). */
+    fun toBytes(): ByteArray = writeP6Pak(mapOf(2347 to bank32.toBytes(), 2350 to bank64.toBytes()))
 
     companion object {
         fun logoLabel(id: Int): String = if (id <= 114) "Bandera $id" else "Escudo $id"
@@ -95,45 +122,138 @@ private class FlgBank(
             if (c == 0) continue
             val o = 4 * swizzle(c)
             if (o + 4 > pal.size) continue
-            val aRaw = pal[o + 3].toInt() and 0xFF
-            if (min(255, aRaw * 2) < 128) continue
+            val a = min(255, (pal[o + 3].toInt() and 0xFF) * 2)
+            if (a == 0) continue
             val r = pal[o].toInt() and 0xFF
             val g = pal[o + 1].toInt() and 0xFF
             val b = pal[o + 2].toInt() and 0xFF
-            px[i] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+            px[i] = (a shl 24) or (r shl 16) or (g shl 8) or b
         }
         return ArgbImage(w, h, px)
     }
 
-    /** Reconstruye el .flg con los flujos/paletas actuales (el formato del `.flg` original, docs/80). */
+    /** Sustitución determinista de un logo conservando los demás streams y la paleta que usan. */
+    fun replaceLogo(logoId: Int, image: ArgbImage): LogoChange {
+        require(image.width == w && image.height == h) { "logo ${image.width}×${image.height}, esperado ${w}×$h" }
+        val rawPal = groups[0].pal.copyOf(1024)
+        require(groups[0].pal.size >= 1024 && groups[0].pal.contentEquals(groups[1].pal)) {
+            "paleta .flg inesperada (los grupos 0 y 1 no comparten 1024 bytes)"
+        }
+        val targets = ArrayList<FlgEntry>()
+        val usedOther = BooleanArray(256)
+        for (gi in 0..1) {
+            for (e in groups[gi].entries) {
+                val lid = if (gi == 0) e.id else 115 + e.id
+                if (lid == logoId) {
+                    targets.add(e)
+                } else {
+                    for (b in inflate(e.z)) {
+                        val c = b.toInt() and 0xFF
+                        if (c != 0) usedOther[c] = true
+                    }
+                }
+            }
+        }
+        require(targets.isNotEmpty()) { "logo $logoId inexistente en el banco ${w}×$h" }
+
+        val frozenExact = HashMap<Long, Int>()
+        for (idx in 1..255) {
+            if (usedOther[idx]) {
+                val key = paletteKey(rawPal, idx)
+                if (!frozenExact.containsKey(key)) frozenExact[key] = idx
+            }
+        }
+        val keys = java.util.TreeSet<Long>()
+        for (p in image.pixels) {
+            val a = p ushr 24
+            if (a == 0) continue
+            keys.add(rgbaKey((p shr 16) and 0xFF, (p shr 8) and 0xFF, p and 0xFF, effectiveAlpha(a)))
+        }
+        val mapping = HashMap<Long, Int>()
+        var reused = 0
+        var added = 0
+        var approximated = 0
+        val free = ArrayList<Int>(255)
+        for (idx in 1..255) if (!usedOther[idx]) free.add(idx)
+        var freePos = 0
+        val allocated = HashSet<Int>()
+        val missing = ArrayList<Long>()
+        for (key in keys) {
+            val exact = frozenExact[key]
+            if (exact != null) {
+                mapping[key] = exact
+                reused++
+            } else if (freePos < free.size) {
+                val idx = free[freePos++]
+                paletteSetRaw(rawPal, idx, key)
+                mapping[key] = idx
+                allocated.add(idx)
+                added++
+            } else {
+                missing.add(key)
+            }
+        }
+        if (missing.isNotEmpty()) {
+            val available = (1..255).filter { usedOther[it] || it in allocated }
+            val palNow = available.associateWith { paletteKey(rawPal, it) }
+            for (key in missing) {
+                var bestIdx = available.first()
+                var bestD = Long.MAX_VALUE
+                for (idx in available) {
+                    val d = rgbaDistance(key, palNow.getValue(idx))
+                    if (d < bestD) {
+                        bestD = d
+                        bestIdx = idx
+                    }
+                }
+                mapping[key] = bestIdx
+                approximated++
+            }
+        }
+        val indices = ByteArray(imgSize)
+        for (i in 0 until imgSize) {
+            val p = image.pixels[i]
+            val a = p ushr 24
+            if (a == 0) continue
+            val key = rgbaKey((p shr 16) and 0xFF, (p shr 8) and 0xFF, p and 0xFF, effectiveAlpha(a))
+            indices[i] = mapping.getValue(key).toByte()
+        }
+        val z = deflate(indices)
+        require(z.size <= 0xFFFF) { "entrada .flg comprimida demasiado grande" }
+        for (e in targets) e.z = z
+        groups[0].pal = rawPal
+        groups[1].pal = rawPal.copyOf()
+        return LogoChange(reused, added, approximated)
+    }
+
+    /** Reconstruye el .flg con los flujos/paletas actuales (formato original, docs/80). */
     fun toBytes(): ByteArray {
-        val groups0 = groups
-        val totalEntries = groups0.sumOf { it.entries.size }
+        val totalEntries = groups.sumOf { it.entries.size }
         val tablesEnd = BASE + 0x30 + totalEntries * 8
         var pos = tablesEnd - BASE
         val offs = ArrayList<Int>(totalEntries)
-        for (g in groups0) {
+        for (g in groups) {
             for (e in g.entries) {
                 offs.add(pos)
                 pos = (pos + e.z.size + 15) and 15.inv()
             }
         }
         val palRel = pos
-        val palLens = IntArray(3) { groups0[it].pal.size }
+        val palLens = IntArray(3) { groups[it].pal.size }
         val total = BASE + palRel + palLens.sum()
         val out = ByteArray(total)
         System.arraycopy(raw, 0, out, 0, BASE + 0x0C)
         put32(out, 4, total - BASE)
         var palOff = palRel
         for (g in 0..2) {
-            put32(out, BASE + 0x0C + 12 * g, groups0[g].entries.size)
+            put32(out, BASE + 0x0C + 12 * g, groups[g].entries.size)
             put32(out, BASE + 0x10 + 12 * g, palOff)
-            put32(out, BASE + 0x14 + 12 * g, groups0[g].psize)
+            put32(out, BASE + 0x14 + 12 * g, groups[g].psize)
             palOff += palLens[g]
         }
         var p = BASE + 0x30
         var k = 0
-        for (g in groups0) {
+        for (g in groups) {
             for (e in g.entries) {
                 put16(out, p, e.id)
                 put16(out, p + 2, e.z.size)
@@ -145,7 +265,7 @@ private class FlgBank(
         }
         var pp = BASE + palRel
         for (g in 0..2) {
-            System.arraycopy(groups0[g].pal, 0, out, pp, palLens[g])
+            System.arraycopy(groups[g].pal, 0, out, pp, palLens[g])
             pp += palLens[g]
         }
         return out
@@ -193,13 +313,7 @@ private fun parseFlg(raw: ByteArray): FlgBank {
     return FlgBank(raw, w, h, imgSize, groups)
 }
 
-private fun groupsEntries(
-    raw: ByteArray,
-    gi: Int,
-    count: Int,
-    total: Int,
-    out: MutableList<FlgEntry>,
-) {
+private fun groupsEntries(raw: ByteArray, gi: Int, count: Int, total: Int, out: MutableList<FlgEntry>) {
     var p = 0x50
     for (g in 0 until gi) p += u32(raw, 0x2c + 12 * g) * 8
     for (i in 0 until count) {
@@ -212,43 +326,47 @@ private fun groupsEntries(
     }
 }
 
-private fun buildBank(bank: FlgBank, images: Map<Int, ArgbImage>): ByteArray {
-    val entries = ArrayList<FlgEntry>()
-    val pics = ArrayList<ArgbImage>()
-    for (gi in 0..1) {
-        for (e in bank.groups[gi].entries) {
-            val logoId = if (gi == 0) e.id else 115 + e.id
-            val img = images[logoId] ?: error("falta el logo $logoId en el banco ${bank.w}×${bank.h}")
-            require(img.width == bank.w && img.height == bank.h) { "logo $logoId de ${img.width}×${img.height}, esperado ${bank.w}×${bank.h}" }
-            entries.add(e)
-            pics.add(img)
-        }
-    }
-    val shared = Quantizer.quantizeShared(pics, 255)
-    for (i in entries.indices) {
-        val idx = shared.indices(pics[i])
-        val z = deflate(idx)
-        require(z.size <= 0xFFFF) { "entrada .flg comprimida demasiado grande" }
-        entries[i].z = z
-    }
-    val palRaw = paletteRaw(shared.colors)
-    bank.groups[0].pal = palRaw
-    bank.groups[1].pal = palRaw
-    return bank.toBytes()
+private fun effectiveAlpha(a: Int): Int {
+    val rawA = min(128, maxOf(1, (a + 1) / 2))
+    return min(255, rawA * 2)
 }
 
-private fun paletteRaw(colors: IntArray): ByteArray {
-    val raw = ByteArray(1024)
-    for ((n, c) in colors.withIndex()) {
-        val i = n + 1
-        if (i > 255) break
-        val j = swizzle(i)
-        raw[4 * j] = ((c shr 16) and 0xFF).toByte()
-        raw[4 * j + 1] = ((c shr 8) and 0xFF).toByte()
-        raw[4 * j + 2] = (c and 0xFF).toByte()
-        raw[4 * j + 3] = 0x80.toByte()
-    }
-    return raw
+private fun rgbaKey(r: Int, g: Int, b: Int, a: Int): Long =
+    (r.toLong() shl 24) or (g.toLong() shl 16) or (b.toLong() shl 8) or a.toLong()
+
+private fun paletteKey(raw: ByteArray, idx: Int): Long {
+    val o = 4 * swizzle(idx)
+    val a = min(255, (raw[o + 3].toInt() and 0xFF) * 2)
+    return rgbaKey(raw[o].toInt() and 0xFF, raw[o + 1].toInt() and 0xFF, raw[o + 2].toInt() and 0xFF, a)
+}
+
+private fun paletteSetRaw(raw: ByteArray, idx: Int, key: Long) {
+    val r = ((key shr 24) and 0xFF).toInt()
+    val g = ((key shr 16) and 0xFF).toInt()
+    val b = ((key shr 8) and 0xFF).toInt()
+    val a = (key and 0xFF).toInt()
+    val rawA = if (a >= 255) 128 else min(128, maxOf(1, (a + 1) / 2))
+    val o = 4 * swizzle(idx)
+    raw[o] = r.toByte()
+    raw[o + 1] = g.toByte()
+    raw[o + 2] = b.toByte()
+    raw[o + 3] = rawA.toByte()
+}
+
+private fun rgbaDistance(a: Long, b: Long): Long {
+    val ar = (a shr 24) and 0xFF
+    val ag = (a shr 16) and 0xFF
+    val ab = (a shr 8) and 0xFF
+    val aa = a and 0xFF
+    val br = (b shr 24) and 0xFF
+    val bg = (b shr 16) and 0xFF
+    val bb = (b shr 8) and 0xFF
+    val ba = b and 0xFF
+    val dr = ar - br
+    val dg = ag - bg
+    val db = ab - bb
+    val da = aa - ba
+    return dr * dr + dg * dg + db * db + da * da
 }
 
 private fun readP6Pak(data: ByteArray): Map<Int, ByteArray> {
