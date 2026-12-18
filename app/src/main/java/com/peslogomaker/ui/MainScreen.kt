@@ -105,16 +105,17 @@ fun MainScreen(
             TabRow(selectedTabIndex = tab) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Logos") })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Kits") })
+                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Logos P6PAK") })
             }
             Box(Modifier.weight(1f)) {
-                if (tab == 0) {
-                    if (wide) {
+                when (tab) {
+                    0 -> if (wide) {
                         WideLayout(vm, onPickImage, onPickFolder, onSave)
                     } else {
                         NarrowLayout(vm, onPickImage, onPickFolder, onSave)
                     }
-                } else {
-                    KitsScreen()
+                    1 -> KitsScreen()
+                    else -> LogosP6PakScreen()
                 }
             }
         }
@@ -191,7 +192,8 @@ private fun Header(vm: MainViewModel, modifier: Modifier = Modifier) {
         }
         Text(
             "Emblemas y logos en PNG indexado para PES Fan Editor, sin estirar y con el estiramiento del HUD compensado. "
-                + "Y kits de PES 2011 PSP con las arrugas del juego.",
+                + "Kits de PES 2011 PSP con las arrugas del juego, y editor de logos.p6pak (escudos/banderas) "
+                + "para PES6 RECOMP PSP.",
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -547,7 +549,7 @@ private fun PreviewPair(p: RenderedLogo, stretch: Double, side: Dp) {
 }
 
 @Composable
-private fun CheckerImage(bitmap: ImageBitmap, width: Dp, height: Dp) {
+internal fun CheckerImage(bitmap: ImageBitmap, width: Dp, height: Dp) {
     Box(
         Modifier
             .size(width, height)

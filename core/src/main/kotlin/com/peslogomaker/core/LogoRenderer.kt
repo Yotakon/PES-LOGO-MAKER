@@ -45,7 +45,13 @@ object LogoRenderer {
      * (o se recorta si [LogoSettings.fill]). Si [LogoSettings.hudStretch] > 1, el contenido se estrecha
      * horizontalmente por ese factor para que, al estirarlo el HUD, se vea con su proporción original.
      */
-    fun render(src: ArgbImage, size: Int, settings: LogoSettings): RenderedLogo {
+    fun render(
+        src: ArgbImage,
+        size: Int,
+        settings: LogoSettings,
+        colorLimit: Int? = null,
+        softAlpha: Boolean = true,
+    ): RenderedLogo {
         require(size in 1..2048)
         val prepared = if (settings.removeBackground) removeBackground(src, settings.backgroundTolerance) else src
         val crop = if (settings.trim) opaqueBounds(prepared) else intArrayOf(0, 0, prepared.width, prepared.height)
@@ -99,9 +105,10 @@ object LogoRenderer {
             System.arraycopy(scaled.pixels, y * dw, canvas, (oy + y) * size + ox, dw)
         }
 
-        val limit = LogoSizes.colorLimit(size, settings.colors)
-        // Escudos y logos del juego llevan alfa por entrada (bordes suaves); los kits no (opacos).
-        val pasosAlfa = if (limit <= 16) 4 else if (limit <= 128) 6 else 0
+        val limit = colorLimit ?: LogoSizes.colorLimit(size, settings.colors)
+        // Escudos y logos del juego llevan alfa por entrada (bordes suaves); los bancos .flg de PES6 RECOMP
+        // usan transparencia binaria (softAlpha = false).
+        val pasosAlfa = if (!softAlpha) 0 else if (limit <= 16) 4 else if (limit <= 128) 6 else 0
         val indexed = Quantizer.quantize(ArgbImage(size, size, canvas), limit, settings.dither, pasosAlfa)
         return RenderedLogo(size, indexed, indexed.toArgb(), limit)
     }

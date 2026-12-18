@@ -184,3 +184,23 @@ Si el certificado del APK no coincide con la huella SHA-256 de la sección "Firm
 ## Licencia
 
 Apache License 2.0. Texto completo en `LICENSE`; el aviso de copyright está en `NOTICE`.
+
+## Pestaña Logos P6PAK (PES6 RECOMP PSP)
+
+La tercera pestaña edita el contenedor **`assets/logos.p6pak`** que usa el port nativo de PES 6 PSP
+(`PES6-RECOMP-PSP`, `docs/80`). Es un P6PAK v1 con dos entradas `CREST`: el banco `.flg` de **64×64**
+(banderas 0–114 y escudos 115–285) y el de **32×32**; el grupo «otros» (12 logos de competición) se
+conserva intacto.
+
+1. **Abrir logos.p6pak** (el archivo generado con `tools/logos_pack.py from-iso <ISO> assets/logos.p6pak`
+   en el repo del port).
+2. Elige una bandera o escudo en la rejilla (por id).
+3. **Elegir imagen** (PNG/JPG/WebP), ajusta estiramiento HUD, Entero/Llenar, recorte y colores (16–255)
+   y pulsa **Aplicar al logo**. El resultado se ve a 64×64; al guardar se deriva también la versión 32×32.
+4. **Guardar logos.p6pak**: reconstruye ambos bancos `.flg` y el P6PAK con CRC. Copia el archivo a
+   `/storage/emulated/0/PES6Recomp/assets/logos.p6pak` (o `$PES6_IO_ROOT/assets/logos.p6pak` en
+   escritorio).
+
+Límites del formato: cada banco comparte **una sola paleta de 256 entradas** (índice 0 transparente →
+255 colores opacos) entre todas sus banderas y escudos; el port usa transparencia binaria (alfa ≥ 128
+opaco). El contenedor pesa ~296 KB con los logos originales.

@@ -4,6 +4,26 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
+/** Paleta compartida por varios logos (P6PAK de escudos/banderas): índice 0 transparente, 1..N colores. */
+class SharedQuantization(val colors: IntArray) {
+    private val cache = HashMap<Int, Int>()
+
+    /** Índices 8bpp de [image] usando [colors]; alpha < 128 es el índice 0. */
+    fun indices(image: ArgbImage): ByteArray {
+        val out = ByteArray(image.pixels.size)
+        for (i in out.indices) {
+            val px = image.pixels[i]
+            if ((px ushr 24) < 128) {
+                out[i] = 0
+            } else {
+                val rgb = px and 0xFFFFFF
+                out[i] = (cache.getOrPut(rgb) { Quantizer.mapColor(colors, rgb) + 1 }).toByte()
+            }
+        }
+        return out
+    }
+}
+
 /**
  * Reduce una imagen ARGB a una paleta de como máximo N colores (corte por mediana ponderado por población).
  * Transparencia binaria: alpha < 128 es transparente y ocupa el índice 0 solo si hay píxeles transparentes.
@@ -17,6 +37,35 @@ object Quantizer {
     private const val WR = 3
     private const val WG = 4
     private const val WB = 2
+
+    /**
+     * Cuantiza varias imágenes juntas a una sola paleta de hasta [maxColors] colores opacos (sin contar el
+     * índice 0 transparente). Es lo que comparten banderas y escudos dentro de cada banco .flg de la PSP.
+     */
+    fun quantizeShared(images: List<ArgbImage>, maxColors: Int = 255): SharedQuantization {
+        require(maxColors in 1..255)
+        val hist = HashMap<Int, Int>()
+        for (img in images) {
+            for (p in img.pixels) {
+                if ((p ushr 24) >= ALPHA_CUTOFF) {
+                    val c = p and 0xFFFFFF
+                    hist[c] = (hist[c] ?: 0) + 1
+                }
+            }
+        }
+        if (hist.isEmpty()) return SharedQuantization(IntArray(0))
+        val colorArr = hist.keys.toIntArray()
+        val countArr = IntArray(colorArr.size) { hist[colorArr[it]]!! }
+        val colors = if (colorArr.size <= maxColors) {
+            colorArr.indices.sortedByDescending { countArr[it] }.map { colorArr[it] }.toIntArray()
+        } else {
+            refine(colorArr, countArr, medianCut(colorArr, countArr, maxColors))
+        }
+        return SharedQuantization(colors)
+    }
+
+    internal fun mapColor(colors: IntArray, rgb: Int): Int =
+        nearest(colors, 0, (rgb shr 16) and 0xFF, (rgb shr 8) and 0xFF, rgb and 0xFF)
 
     fun quantize(img: ArgbImage, maxColors: Int, dither: Boolean, alphaSteps: Int = 0): IndexedImage {
         require(maxColors in 2..256)
