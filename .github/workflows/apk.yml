@@ -1,8 +1,10 @@
 name: Release
 
-# Compila el APK firmado con la versión indicada y publica una release de GitHub.
+# Compila el APK firmado y publica una release de GitHub.
 #
-# Uso: Actions > Release > Run workflow, y escribir la versión (por ejemplo 1.5.3).
+# Se ejecuta solo con cada cambio en main (salvo los que solo tocan documentación o .github) y publica la
+# versión siguiente a la última publicada (1.9.0 -> 1.9.1). Para elegir la versión (por ejemplo subir a
+# 1.10.0): Actions > Release > Run workflow, y escribirla.
 #
 # - El APK se compila desde la rama elegida (main por defecto) con versionName = la versión escrita y
 #   versionCode = major*10000 + minor*100 + patch (1.5.3 -> 10503), de modo que siempre crece con la versión.
@@ -13,11 +15,16 @@ name: Release
 #   encima de las versiones anteriores.
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - '.github/**'
   workflow_dispatch:
     inputs:
       version:
-        description: 'Versión a compilar y publicar, por ejemplo 1.5.3'
-        required: true
+        description: 'Versión (vacío = la siguiente a la última publicada)'
+        required: false
         type: string
 
 permissions:
@@ -40,9 +47,18 @@ jobs:
         id: v
         env:
           IN_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           VERSION="${IN_VERSION#v}"
+          if [ -z "${VERSION}" ]; then
+            TAGS="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" --jq '.[].tag_name')"
+            LAST="$(sed -n 's/^pes-logo-maker-v\([0-9]*\.[0-9]*\.[0-9]*\)$/\1/p' <<< "${TAGS}" | sort -V | tail -1)"
+            [ -n "${LAST}" ] || { echo "::error::No hay releases anteriores: indica la versión"; exit 1; }
+            IFS=. read -r MA MI PA <<< "${LAST}"
+            if [ "${PA}" -lt 99 ]; then PA=$((PA + 1)); else MI=$((MI + 1)); PA=0; fi
+            VERSION="${MA}.${MI}.${PA}"
+          fi
           if ! [[ "${VERSION}" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
             echo "::error::Versión no válida: '${VERSION}'. Usa el formato X.Y.Z, por ejemplo 1.5.3"
             exit 1
