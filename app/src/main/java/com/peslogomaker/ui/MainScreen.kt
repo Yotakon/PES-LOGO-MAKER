@@ -43,7 +43,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -102,10 +102,12 @@ fun MainScreen(
         val wide = maxWidth >= WIDE_BREAKPOINT
         Column(Modifier.fillMaxSize()) {
             Header(vm, Modifier.padding(horizontal = 16.dp))
-            TabRow(selectedTabIndex = tab) {
+            ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Logos") })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Kits") })
                 Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Logos P6PAK") })
+                Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text("Kits P6PAK") })
+                Tab(selected = tab == 4, onClick = { tab = 4 }, text = { Text("Botines") })
             }
             Box(Modifier.weight(1f)) {
                 when (tab) {
@@ -115,7 +117,9 @@ fun MainScreen(
                         NarrowLayout(vm, onPickImage, onPickFolder, onSave)
                     }
                     1 -> KitsScreen()
-                    else -> LogosP6PakScreen()
+                    2 -> LogosP6PakScreen()
+                    3 -> KitsP6PakScreen()
+                    else -> BootsScreen()
                 }
             }
         }
