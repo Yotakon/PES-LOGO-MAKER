@@ -192,6 +192,7 @@ private fun Header(vm: MainViewModel, modifier: Modifier = Modifier) {
                 softWrap = false,
                 overflow = TextOverflow.Clip,
             )
+            UpdateButton(ICON_BUTTON)
             ThemeControls(vm, dark)
         }
         Text(

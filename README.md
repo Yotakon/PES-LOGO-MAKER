@@ -129,10 +129,10 @@ El atlas, las arrugas y el formato están medidos del juego y documentados en el
 
 ## Actualizar la app
 
-La app **no se actualiza sola**: no tiene permiso de internet ni de instalar aplicaciones. Para pasar a una versión
-nueva, descarga el APK de la sección **Releases** de este repositorio e instálalo encima de la versión anterior. Se
-conservan los ajustes mientras el APK esté firmado con la misma clave (ver "Firma"). Android puede pedirte permiso para
-instalar desde el navegador o el gestor de archivos que uses.
+Cuando hay una release nueva aparece una **flecha** arriba, junto a los botones del tema. Al pulsarla, el navegador
+descarga el APK; ábrelo para instalarlo encima de la versión anterior. La app solo usa internet para consultar la
+última release y no instala nada por sí sola. Se conservan los ajustes mientras el APK esté firmado con la misma clave
+(ver "Firma"). Android puede pedirte permiso para instalar desde el navegador o el gestor de archivos que uses.
 
 ## Firma
 
