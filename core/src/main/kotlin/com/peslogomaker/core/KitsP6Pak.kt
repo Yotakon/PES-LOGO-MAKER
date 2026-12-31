@@ -13,7 +13,13 @@ data class PesTeam(val id: Int, val abbr: String, val name: String)
  * de PES 6 PC. El archivo pasa de 150 MB, así que no se carga en memoria: se lee el índice y cada
  * entrada cuando hace falta. Al guardar, las entradas sin cambios se copian byte a byte.
  */
-class KitsP6Pak(private val file: File) {
+class KitsP6Pak private constructor(private val file: File?, load: Boolean) {
+
+    /** Abre un `kits.p6pak` existente. */
+    constructor(file: File) : this(file, true)
+
+    /** Un `kits.p6pak` nuevo y vacío: cada equipo usa el uniforme del juego hasta que se le pone uno. */
+    constructor() : this(null, false)
 
     private class Entry(val type: Int, val flags: Int, val off: Long, val size: Int, val crc: Int, val extra: Int)
 
@@ -22,7 +28,7 @@ class KitsP6Pak(private val file: File) {
     private val changes = HashMap<Int, ByteArray?>()
 
     init {
-        RandomAccessFile(file, "r").use { f ->
+        if (load) RandomAccessFile(file!!, "r").use { f ->
             val len = f.length()
             require(len >= 16) { "no es un P6PAK v1" }
             val h = ByteArray(16).also { f.readFully(it) }
@@ -41,7 +47,7 @@ class KitsP6Pak(private val file: File) {
                 entries[le(idx, p)] = e
             }
         }
-        require(entries.values.any { it.type == TYPE_PNG || it.type == TYPE_LEGACY }) { "este P6PAK no tiene kits" }
+        require(entries.values.all { it.type in TYPE_LEGACY..TYPE_ASSET }) { "este P6PAK no es de kits" }
     }
 
     val modified: Boolean get() = changes.isNotEmpty()
@@ -52,7 +58,7 @@ class KitsP6Pak(private val file: File) {
         if (id in changes) return changes[id]
         val e = entries[id] ?: return null
         val b = ByteArray(e.size)
-        RandomAccessFile(file, "r").use { it.seek(e.off); it.readFully(b) }
+        RandomAccessFile(file!!, "r").use { it.seek(e.off); it.readFully(b) }
         require(crcOf(b) == e.crc) { "entrada %08X con CRC incorrecto".format(id) }
         return b
     }
@@ -154,7 +160,7 @@ class KitsP6Pak(private val file: File) {
         out.write(index)
         var at = 16L + index.size
         val buf = ByteArray(1 shl 16)
-        RandomAccessFile(file, "r").use { f ->
+        file?.let { RandomAccessFile(it, "r") }.use { f ->
             for ((i, id) in ids.withIndex()) {
                 out.write(ByteArray((offsets[i] - at).toInt()))
                 at = offsets[i]
@@ -164,11 +170,11 @@ class KitsP6Pak(private val file: File) {
                     at += new.size
                 } else {
                     val e = entries[id]!!
-                    f.seek(e.off)
+                    f!!.seek(e.off)
                     var left = e.size
                     while (left > 0) {
                         val k = minOf(left, buf.size)
-                        f.readFully(buf, 0, k)
+                        f!!.readFully(buf, 0, k)
                         out.write(buf, 0, k)
                         left -= k
                     }

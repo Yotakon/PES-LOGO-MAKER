@@ -41,6 +41,15 @@ class KitsP6PakViewModel(app: Application) : AndroidViewModel(app) {
 
     private var copy = 0
 
+    fun create() = work("No se pudo crear") {
+        val created = KitsP6Pak()
+        withContext(Dispatchers.Main) {
+            pak = created
+            revision++
+        }
+        "Archivo nuevo: pon kits o importa un GDB y guarda"
+    }
+
     fun open(uri: Uri) = work("No se pudo abrir el archivo") {
         val app = getApplication<Application>()
         // Copia de trabajo: así se puede guardar encima del archivo original sin leer de él.

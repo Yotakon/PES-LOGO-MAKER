@@ -18,7 +18,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -56,6 +58,16 @@ fun KitsP6PakScreen() {
     val tree = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) {
         if (it != null) vm.importGdb(it, true)
     }
+    var confirmNew by remember { mutableStateOf(false) }
+    if (confirmNew) {
+        AlertDialog(
+            onDismissRequest = { confirmNew = false },
+            title = { Text("Crear archivo nuevo") },
+            text = { Text("Se perderán los cambios sin guardar del archivo abierto.") },
+            confirmButton = { TextButton(onClick = { confirmNew = false; vm.create() }) { Text("Crear") } },
+            dismissButton = { TextButton(onClick = { confirmNew = false }) { Text("Cancelar") } },
+        )
+    }
     Column(
         Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -64,6 +76,10 @@ fun KitsP6PakScreen() {
             Button(onClick = { open.launch("*/*") }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
                 Text("Abrir kits.p6pak")
             }
+            OutlinedButton(
+                onClick = { if (vm.pak == null) vm.create() else confirmNew = true },
+                enabled = !vm.busy, modifier = Modifier.fillMaxWidth(),
+            ) { Text("Crear kits.p6pak nuevo") }
             if (vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (vm.message.isNotEmpty()) Text(vm.message, style = MaterialTheme.typography.bodySmall)
             vm.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
