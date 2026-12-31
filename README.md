@@ -210,3 +210,13 @@ los píxeles del logo sustituido se asignan a la entrada RGBA más cercana, avis
 otro logo ni byte de su paleta cambia (evita los colores raros/bordes verdes típicos de GGS). Cada
 banco comparte **256 entradas** (índice 0 transparente → 255 RGBA útiles) con alfa por entrada (el
 `.flg` guarda alfa 0..128 → alfa efectivo `min(255, 2*a)`). El contenedor pesa ~296 KB.
+
+## Pestaña Botines (PES6 RECOMP PSP)
+
+Crea y edita `boots.p6pak` (va en `PES6Recomp/assets/`). El juego elige el botín por el ID del
+jugador y cada uno puede tener el suyo: toca un jugador y pulsa **Elegir su botín (PNG)**. Los
+jugadores creados o que no salen en la lista se buscan escribiendo su ID (1 a 8191).
+
+Como en Kitserver, se puede **exportar `map.txt` y PNG (zip)**, editar `boots/map.txt`
+(`<id o nombre>,"archivo.png"`) y volver a importarlo. Para que las líneas borradas desaparezcan,
+pulsa antes **Empezar de cero**.

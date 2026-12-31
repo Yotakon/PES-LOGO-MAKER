@@ -5,6 +5,8 @@ import java.io.OutputStream
 import java.util.TreeMap
 import java.util.zip.CRC32
 import java.util.zip.Deflater
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 /** Imagen en píxeles 0xAARRGGBB sin premultiplicar. */
 class PixelImage(val width: Int, val height: Int, val pixels: IntArray)
@@ -26,7 +28,7 @@ class BootsP6Pak {
     fun addTexture(png: ByteArray): Int {
         require(KitsP6Pak.gameReadableSize(png) == (256 to 128)) { "la textura de botín debe ser PNG 256×128" }
         textures.entries.firstOrNull { it.value.contentEquals(png) }?.let { return it.key }
-        require(textures.size < MAX_TEXTURES) { "el juego admite $MAX_TEXTURES botines como máximo" }
+        require(textures.size < MAX_TEXTURES) { "no caben más de $MAX_TEXTURES botines" }
         val id = (if (textures.isEmpty()) 0 else textures.lastKey()) + 1
         textures[id] = png
         return id
@@ -68,7 +70,7 @@ class BootsP6Pak {
             row.forEachIndexed { k, v -> putLe(head, p + 4 * k, v) }
             pos += data.size
         }
-        require(pos <= MAX_FILE) { "el archivo supera los 64 MB que admite el juego" }
+        require(pos <= MAX_FILE) { "el archivo supera los 512 MB que admite el juego" }
         out.write(head)
         var at = head.size.toLong()
         for ((i, r) in rows.withIndex()) {
@@ -77,6 +79,34 @@ class BootsP6Pak {
             at = offsets[i] + r.third.size
         }
         return at
+    }
+
+    /**
+     * Devuelve los botines como `GDB/boots` de Kitserver: un zip con `boots/map.txt` y un PNG 170×256
+     * por botín usado, para editarlos y volver a importarlos.
+     */
+    fun export(out: OutputStream, decode: (ByteArray) -> PixelImage?) {
+        require(players.isNotEmpty()) { "no hay ningún jugador con botín" }
+        val names = PlayerList.players.associate { it.id to it.name }
+        val zip = ZipOutputStream(out)
+        fun entry(name: String, data: ByteArray) {
+            zip.putNextEntry(ZipEntry(name))
+            zip.write(data)
+            zip.closeEntry()
+        }
+        val map = StringBuilder("# <id o nombre del jugador>,\"archivo.png\"\n")
+        for ((player, boot) in players) {
+            map.append("$player,\"boot_$boot.png\"")
+            names[player]?.let { map.append("  # $it") }
+            map.append('\n')
+        }
+        entry("boots/map.txt", map.toString().toByteArray(Charsets.UTF_8))
+        for (boot in players.values.toSortedSet()) {
+            val img = decode(textures.getValue(boot)) ?: error("botín $boot: PNG ilegible")
+            val px = IntArray(170 * 256) { img.pixels[(it / 170 / 2) * img.width + (it % 170) / 2] }
+            entry("boots/boot_$boot.png", encodePng(PixelImage(170, 256, px)))
+        }
+        zip.finish()
     }
 
     class Report(val textures: Int, val players: Int, val warnings: List<String>)
@@ -126,9 +156,9 @@ class BootsP6Pak {
     companion object {
         private const val TYPE_TEX = 13
         private const val TYPE_MAP = 14
-        private const val MAX_TEXTURES = 512
         private const val MAX_PLAYER = 8192
-        private const val MAX_FILE = 64L shl 20
+        private const val MAX_TEXTURES = MAX_PLAYER
+        private const val MAX_FILE = 512L shl 20
 
         fun open(bytes: ByteArray): BootsP6Pak {
             require(bytes.size >= 16 && String(bytes, 0, 4, Charsets.US_ASCII) == "P6PK" && le(bytes, 4) == 1) {

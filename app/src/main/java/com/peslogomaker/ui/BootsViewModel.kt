@@ -15,7 +15,7 @@ import com.peslogomaker.core.PixelImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
+import java.io.File
 
 /** Lo que muestra la pantalla: copia del PAK, para no leerlo mientras otro hilo lo cambia. */
 data class BootsState(val textures: Map<Int, ByteArray>, val players: Map<Int, Int>)
@@ -27,6 +27,7 @@ class BootsViewModel(app: Application) : AndroidViewModel(app) {
     var state by mutableStateOf(BootsState(emptyMap(), emptyMap()))
         private set
     var selected by mutableIntStateOf(0)
+    var player by mutableIntStateOf(0)
     var query by mutableStateOf("")
     var onlyAssigned by mutableStateOf(false)
     var busy by mutableStateOf(false)
@@ -52,12 +53,33 @@ class BootsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun addBoot(uri: Uri) = work("No se pudo añadir el botín") {
-        val image = decode(read(uri)) ?: error("no es una imagen")
-        val boot = BootsP6Pak.compose(image) ?: error("la imagen debe medir 170×256 (o 256×256)")
-        val id = pak.addTexture(BootsP6Pak.encodePng(boot))
+        val id = addPng(uri)
         withContext(Dispatchers.Main) { selected = id }
         "Botín $id añadido: toca un jugador para ponérselo"
     }
+
+    /** Pone al jugador elegido un PNG propio, como una línea de map.txt. */
+    fun setPlayerBoot(uri: Uri) = work("No se pudo poner el botín") {
+        val target = player
+        val id = addPng(uri)
+        pak.assign(target, id)
+        withContext(Dispatchers.Main) { selected = id }
+        "Jugador $target: botín $id (falta guardar)"
+    }
+
+    fun export(target: Uri) = work("No se pudo exportar") {
+        openOutput(target).use { pak.export(it, ::decode) }
+        "Exportado: edita boots/map.txt y los PNG, y vuelve a importar"
+    }
+
+    private fun addPng(uri: Uri): Int {
+        val image = decode(read(uri)) ?: error("no es una imagen")
+        val boot = BootsP6Pak.compose(image) ?: error("la imagen debe medir 170×256 (o 256×256)")
+        return pak.addTexture(BootsP6Pak.encodePng(boot))
+    }
+
+    private fun openOutput(target: Uri) =
+        getApplication<Application>().contentResolver.openOutputStream(target, "wt")!!
 
     fun removeBoot() = work("No se pudo quitar") {
         pak.removeTexture(selected)
@@ -65,14 +87,20 @@ class BootsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Pone el botín elegido al jugador; si ya lo tiene, se lo quita. */
-    fun toggle(player: Int) = work("No se pudo asignar") {
+    fun toggle() = work("No se pudo asignar") {
         if (pak.assigned[player] == selected) pak.unassign(player) else pak.assign(player, selected)
         ""
     }
 
     fun save(target: Uri) = work("No se pudo guardar") {
-        val data = ByteArrayOutputStream().also { pak.write(it) }.toByteArray()
-        getApplication<Application>().contentResolver.openOutputStream(target, "wt")!!.use { it.write(data) }
+        // Primero a un temporal: si falla, el archivo elegido queda como estaba.
+        val tmp = File(getApplication<Application>().cacheDir, "boots.p6pak")
+        try {
+            tmp.outputStream().buffered().use { pak.write(it) }
+            openOutput(target).use { out -> tmp.inputStream().use { it.copyTo(out) } }
+        } finally {
+            tmp.delete()
+        }
         "Guardado. Va en PES6Recomp/assets/boots.p6pak"
     }
 
