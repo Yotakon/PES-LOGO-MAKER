@@ -1,0 +1,4783 @@
+1 : Macho
+2 : Scharner
+3 : Stranzl
+4 : Dober
+5 : Pogatetz
+6 : Kiesenebner
+7 : Aufhauser
+8 : Schopp
+9 : Ivanschitz
+10 : Linz
+11 : Wallner
+12 : Schranz
+13 : Payer
+14 : Ehmann
+15 : Feldhofer
+16 : A. Ibertsberger
+17 : Gercaliu
+18 : Standfest
+19 : Dospel
+20 : Lasnik
+21 : Säumel
+22 : Sariyar
+23 : Kuljic
+24 : Stijnen
+25 : Hoefkens
+26 : Van Buyten
+27 : Van Damme
+28 : Van der Heyden
+29 : Vanden Borre
+30 : Simons
+31 : Buffel
+32 : Goor
+33 : Pieroni
+34 : Sonck
+35 : Vandenbussche
+36 : Kompany
+37 : Vermaelen
+38 : Leonard
+39 : Swerts
+40 : Collen
+41 : Geraerts
+42 : Caluwé
+43 : Daerden
+44 : M. Mpenza
+45 : Huysegems
+46 : Vandenbergh
+47 : Ibonkov
+48 : Torzakov
+49 : Vargo Ivalev
+50 : Kishishev
+51 : Imailo Pelokov
+52 : Yazosov
+53 : S. Petrov
+54 : Gazonarev
+55 : Bojinov
+56 : M. Petrov
+57 : Benbatov
+58 : Gerge Pelotov
+59 : Kozac
+60 : Kilimov
+61 : Kakiravov
+62 : Waltor
+63 : Gerge Ivalev
+64 : Denikrov
+65 : Geratov
+66 : Toruev
+67 : Yaiyolic
+68 : Dormeski
+69 : Todorov
+70 : Plikoso
+71 : Danyjo Silic
+72 : Robelto Konac
+73 : Shinanoc
+74 : Tutor
+75 : Niko Konac
+76 : Suira
+77 : Baic
+78 : Kranjcar
+79 : Kumanulic
+80 : Pkro
+81 : Butina
+82 : Didulica
+83 : Torrik
+84 : Tomas
+85 : Leko
+86 : Semic
+87 : Vlanes
+88 : Mognac
+89 : Ipsek Giko
+90 : Olenbe
+91 : Balaman
+92 : Comnjak
+93 : Cech
+94 : Rozehnal
+95 : Ujfalusi
+96 : Grygera
+97 : Jankulovski
+98 : Galásek
+99 : Poborský
+100 : Plasil
+101 : Rosický
+102 : Nedved
+103 : Koller
+104 : Blazek
+105 : Kinsky
+106 : Mares
+107 : Jiránek
+108 : Kovác
+109 : Polák
+110 : Jarolím
+111 : Heinz
+112 : Sionko
+113 : Stajner
+114 : Baros
+115 : Lokvenc
+116 : Sorensen
+117 : Kroldrup
+118 : Agger
+119 : Priske
+120 : N. Jensen
+121 : Gravesen
+122 : Poulsen
+123 : Rommedahl
+124 : Jorgensen
+125 : C. Jensen
+126 : Tomasson
+127 : Christiansen
+128 : P. Nielsen
+129 : Gravgaard
+130 : Bogelund
+131 : Jacobsen
+132 : Wurtz
+133 : D. Jensen
+134 : Kahlenberg
+135 : Perez
+136 : Gronkjær
+137 : Skoubo
+138 : Larsen
+139 : Robinson
+140 : R. Ferdinand
+141 : Terry
+142 : G. Neville
+143 : Ashley Cole
+144 : Lampard
+145 : Gerrard
+146 : Beckham
+147 : Joe Cole
+148 : Owen
+149 : Crouch
+150 : James
+151 : Carson
+152 : Campbell
+153 : Carragher
+154 : Bridge
+155 : Carrick
+156 : Hargreaves
+157 : Jenas
+158 : Lennon
+159 : Downing
+160 : Rooney
+161 : Walcott
+162 : Jääskeläinen
+163 : Kuivasto
+164 : Hyypiä
+165 : Nyman
+166 : Kallio
+167 : Lagerblom
+168 : Heikkinen
+169 : Tainio
+170 : Saarinen
+171 : Eremenko Jr.
+172 : Forssell
+173 : Kaven
+174 : Tihinen
+175 : Pasanen
+176 : Riihilahti
+177 : Wiss
+178 : Haapala
+179 : Kopteff
+180 : Litmanen
+181 : Kolkka
+182 : Sjölund
+183 : Johansson
+184 : Roiha
+185 : Barthez
+186 : Thuram
+187 : Gallas
+188 : Sagnol
+189 : Abidal
+190 : Makélélé
+191 : Vieira
+192 : Wiltord
+193 : Ribery
+194 : Zidane
+195 : Henry
+196 : Coupet
+197 : Landreau
+198 : Boumsong
+199 : Silvestre
+200 : Givet
+201 : Chimbonda
+202 : Alou Diarra
+203 : Dhorasoo
+204 : Malouda
+205 : Govou
+206 : Saha
+207 : Trézéguet
+208 : Schwarz
+209 : Messenger
+210 : Merilrecker
+211 : Fulldrishe
+212 : Rome
+213 : Frutes
+214 : Sloeger
+215 : Slinslizel
+216 : Botanaski
+217 : Kmala
+218 : Pomatski
+219 : Huber
+220 : Hulegrase
+221 : Hulko
+222 : Nodokory
+223 : Jargan
+224 : Kelem
+225 : Hitmacher
+226 : Kruger
+227 : Aguola
+228 : Odonkor
+229 : Noglau
+230 : Harmey
+231 : Nikopolidis
+232 : Goumas
+233 : Kyrgiakos
+234 : Seitaridis
+235 : Zagorakis
+236 : Basinas
+237 : Karagounis
+238 : Katsouranis
+239 : Charisteas
+240 : Giannakopoulos
+241 : Vryzas
+242 : Kotosolis
+243 : Dellas
+244 : Kapsis
+245 : Anatolakis
+246 : Fyssas
+247 : Vintra
+248 : Kafes
+249 : Liberopoulos
+250 : Mantzios
+251 : Papadopoulos
+252 : Salpingidis
+253 : Gekas
+254 : Király
+255 : Juh
+256 : Vanczák
+257 : Bodnar
+258 : Éger
+259 : Takács
+260 : Hajnal
+261 : Boor
+262 : Huszti
+263 : Gera
+264 : Torghelle
+265 : Rabóczki
+266 : Gyepes
+267 : Stark
+268 : Máté
+269 : György Korsós
+270 : Balog
+271 : Halmosi
+272 : Buzsáky
+273 : Bárányos
+274 : Rajczi
+275 : Z. Kovács
+276 : Kerekes
+277 : Given
+278 : Dunne
+279 : O'Brien
+280 : Joey O'brien
+281 : Harte
+282 : Kavanagh
+283 : O'Shea
+284 : Andy Reid
+285 : Kilbane
+286 : Morrison
+287 : Robbie Keane
+288 : Kenny
+289 : Henderson
+290 : Breen
+291 : Doherty
+292 : Stephen Kelly
+293 : Finnan
+294 : Miller
+295 : Douglas
+296 : S. Reid
+297 : Duff
+298 : Stephen Elliott
+299 : Doyle
+300 : Buffon
+301 : Nesta
+302 : F. Cannavaro
+303 : Zambrotta
+304 : Grosso
+305 : Pirlo
+306 : Camoranesi
+307 : Gattuso
+308 : Totti
+309 : Toni
+310 : Gilardino
+311 : Peruzzi
+312 : Amelia
+313 : Materazzi
+314 : Barzagli
+315 : Zaccardo
+316 : Oddo
+317 : Barone
+318 : De Rossi
+319 : Perrotta
+320 : Del Piero
+321 : Iaquinta
+322 : F. Inzaghi
+323 : Kohebiko
+324 : Zarkilenski
+325 : Stefaan
+326 : Iujales
+327 : Zigemas
+328 : Asyuhinkes
+329 : Moliaz
+330 : Somovkins
+331 : Rutsnos
+332 : Verpakovskis
+333 : Ridazis
+334 : Pianis
+335 : Shepirdes
+336 : Zagrankes
+337 : Kollabodens
+338 : Ladeowas
+339 : Bgunizos
+340 : Varnovs
+341 : Blonkos
+342 : Kosemenimerinko
+343 : Midelegs
+344 : Prihohroukes
+345 : Krelnis
+346 : Van der Sar
+347 : Ooijer
+348 : Mathijsen
+349 : Heitinga
+350 : Van Bronckhorst
+351 : Van Bommel
+352 : Sneijder
+353 : Cocu
+354 : Van Persie
+355 : Robben
+356 : Van Nistelrooy
+357 : Timmer
+358 : Stekelenburg
+359 : Boulahrouz
+360 : Jaliens
+361 : Kromkamp
+362 : De Cler
+363 : Maduro
+364 : Landzaat
+365 : Van der Vaart
+366 : Kuyt
+367 : Babel
+368 : Vennegoor
+369 : Timer
+370 : Czeidan
+371 : A. Hughes
+372 : Berazzo
+373 : Caldely
+374 : Jomason
+375 : Steve Davis
+376 : Gillespie
+377 : Elicat
+378 : Hiyuni
+379 : Qulin
+380 : Eagun
+381 : Murlock
+382 : Dann
+383 : Makozone
+384 : Jeck Wickerly
+385 : Mattan
+386 : Bretain
+387 : Mucalin
+388 : Sknale
+389 : S. Rogones
+390 : Fendy
+391 : Andone Sorith
+392 : Myhre
+393 : Hagen
+394 : Hangeland
+395 : Bergdolmo
+396 : Riise
+397 : Hæstad
+398 : Grindheim
+399 : Solli
+400 : M. G. Pedersen
+401 : Carew
+402 : Iversen
+403 : E. Johnsen
+404 : Jarstein
+405 : Lundekvam
+406 : Borgersen
+407 : Hoiland
+408 : Marius Johnsen
+409 : Valencia
+410 : Stromstad
+411 : Braaten
+412 : Rushfeldt
+413 : Årst
+414 : Helstad
+415 : Boruc
+416 : Jop
+417 : Bak
+418 : Baszczynski
+419 : M. Zewlakow
+420 : Sobolewski
+421 : Radomski
+422 : Smolarek
+423 : Krzynówek
+424 : Szymkowiak
+425 : Zurawski
+426 : Kuszczak
+427 : Fabianski
+428 : Bosacki
+429 : Dudka
+430 : Gancarczyk
+431 : Lewandowski
+432 : Mila
+433 : Giza
+434 : Kosowski
+435 : Jelen
+436 : Brozek
+437 : Rasiak
+438 : Ricardo
+439 : F. Meira
+440 : R. Carvalho
+441 : Miguel
+442 : Nuno Valente
+443 : Costinha
+444 : Deco
+445 : Maniche
+446 : C. Ronaldo
+447 : Figo
+448 : Pauleta
+449 : Quim
+450 : Paulo Santos
+451 : Ricardo Costa
+452 : Caneira
+453 : Paulo Ferreira
+454 : Petit
+455 : Tiago
+456 : Hugo Viana
+457 : Simão
+458 : Boa Morte
+459 : Nuno Gomes
+460 : Hélder Postiga
+461 : Lobont
+462 : Tamas
+463 : Chivu
+464 : Contra
+465 : Rat
+466 : Petre
+467 : D. Munteanu
+468 : Balan
+469 : Mutu
+470 : Cocis
+471 : Mazilu
+472 : Danut Coman
+473 : Iencsi
+474 : N. Dorin Goian
+475 : Radoi
+476 : Pompiliu Stoica
+477 : Soava
+478 : Badoi
+479 : Bostina
+480 : Nicolita
+481 : D. Niculae
+482 : Oprita
+483 : M. Niculae
+484 : Akinfeev
+485 : V. Berezutski
+486 : Sennikov
+487 : Anyukov
+488 : A. Berezutski
+489 : Loskov
+490 : Smertin
+491 : Izmailov
+492 : Bilyaletdinov
+493 : Arshavin
+494 : Kerzhakov
+495 : Ovchinnikov
+496 : Ignashevitch
+497 : Zyryanov
+498 : Kolodin
+499 : Aldonin
+500 : Gusev
+501 : Semak
+502 : Semshov
+503 : Titov
+504 : Pavlyuchenko
+505 : Kirichenko
+506 : Sytchev
+507 : Gordon
+508 : Pressley
+509 : Weir
+510 : Alexander
+511 : Ian Murray
+512 : Dailly
+513 : Fletcher
+514 : B. Ferguson
+515 : Hartley
+516 : McCulloch
+517 : Miller
+518 : Marshall
+519 : Neil Alexander
+520 : Gary Caldwell
+521 : Steve Caldwell
+522 : Webster
+523 : Anderson
+524 : Quashie
+525 : Mcfadden
+526 : Maloney
+527 : O'Connor
+528 : Boyd
+529 : Riordan
+530 : Jeric
+531 : Gavrancic
+532 : Kislanic
+533 : N. Djiutenic
+534 : Dragutinovic
+535 : Dolai
+536 : Nidome
+537 : Denan Stankvic
+538 : Djordjevic
+539 : Keznan
+540 : Mironevic
+541 : Komineric
+542 : Stojkovic
+543 : Viricchi
+544 : Bamic
+545 : Perteseic
+546 : Bajna
+547 : Emadec
+548 : Koronan
+549 : Venicchi
+550 : Sasa Ilic
+551 : Liroja
+552 : Miruic
+553 : Sontohenasky
+554 : Sirikael
+555 : Cralofvil
+556 : Zagauliv
+557 : Hadeato
+558 : Perokos
+559 : Karman
+560 : Hlineta
+561 : Holm
+562 : Holikom
+563 : Valzzak
+564 : Koniw
+565 : Dorka
+566 : Marek Cech
+567 : Gescko
+568 : Halece
+569 : Valtoric
+570 : Krnjtek
+571 : Kilets
+572 : Mikail
+573 : Miucal
+574 : Reito
+575 : S. Njnemes
+576 : Macanaic
+577 : Cesar
+578 : Knapus
+579 : Mainici
+580 : Virtraci
+581 : Zlogaw
+582 : Ponenin
+583 : Komac
+584 : Kodem
+585 : Acimowic
+586 : Rolicki
+587 : Hainararic
+588 : Inaic
+589 : Bknas
+590 : Gorsh
+591 : Seunal
+592 : Sutamo
+593 : Petnacchi
+594 : Nadje
+595 : Siliak
+596 : Sewasran
+597 : Linaic
+598 : Dedic
+599 : Casillas
+600 : Pablo Ibañez
+601 : Puyol
+602 : Sergio Ramos
+603 : Pernía
+604 : Xabi Alonso
+605 : Cesc Fabregas
+606 : Xavi
+607 : Raúl
+608 : Fernando Torres
+609 : Villa
+610 : Cañizares
+611 : Reina
+612 : C. Marchena
+613 : Juanito
+614 : Míchel Salgado
+615 : Antonio López
+616 : Albelda
+617 : Senna
+618 : Iniesta
+619 : Luis García
+620 : Reyes
+621 : Joaquin
+622 : Shaaban
+623 : Mellberg
+624 : Lucic
+625 : Alexandersson
+626 : Edman
+627 : Linderoth
+628 : Wilhelmsson
+629 : Ljungberg
+630 : A. Svensson
+631 : Ibrahimovic
+632 : Larsson
+633 : Isaksson
+634 : Alvbåge
+635 : Hansson
+636 : Karl Svensson
+637 : Stenman
+638 : D. Andersson
+639 : Nilsson
+640 : Jonson
+641 : Källström
+642 : Elmander
+643 : Rosenberg
+644 : Allbäck
+645 : Zuberbühler
+646 : Müller
+647 : Senderos
+648 : Degen
+649 : Magnin
+650 : Vogel
+651 : Barnetta
+652 : Wicky
+653 : Cabanas
+654 : Streller
+655 : Frei
+656 : Coltorti
+657 : Benaglio
+658 : Grichting
+659 : Spycher
+660 : Dzemaili
+661 : Djourou
+662 : David Degen
+663 : Behrami
+664 : Margairaz
+665 : Gygax
+666 : H. Yakin
+667 : Lustrinelli
+668 : Volutane
+669 : Tolga Seyhan
+670 : Imgham Torhan
+671 : Amlincop
+672 : Ouid
+673 : Seysul
+674 : Seyunaco
+675 : Talcami
+676 : Emre Bel
+677 : Aschenkatz
+678 : Emi Beltok
+679 : Risko
+680 : Cekim
+681 : Fitof
+682 : Serser Alci
+683 : Husami Cital
+684 : Otamu
+685 : Tomyle
+686 : Nulsheran
+687 : Bartolik
+688 : Nirat
+689 : Imgham Isn
+690 : Farry Tikki
+691 : Shovkovskyi
+692 : Rusol
+693 : Vaschuk
+694 : Yezersky
+695 : Nesmachnyi
+696 : Tymoshchyuk
+697 : Husin
+698 : Husev
+699 : Rotan
+700 : Shevchenko
+701 : Voronin
+702 : Pyatov
+703 : Shust
+704 : Yatsenko
+705 : Svidersky
+706 : Chygrynskiy
+707 : Shelayev
+708 : Nazarenko
+709 : Kalinichenko
+710 : Rebrov
+711 : Belik
+712 : Vorobei
+713 : Milevskyy
+714 : Pone Joels
+715 : Payli
+716 : Maros
+717 : Cattison
+718 : San Raretts
+719 : Camel Saletcher
+720 : Pealtich
+721 : Rinard Taffy
+722 : Calm Rolenson
+723 : Gils
+724 : Belasie
+725 : Plois
+726 : Dayne Coil
+727 : Daymees
+728 : Nilgarna
+729 : Conaizo
+730 : Emoark
+731 : Crims
+732 : Leydon
+733 : Vorssin
+734 : Kulmaso
+735 : Cortaile
+736 : Earltou
+737 : Jean Roberto
+738 : Jungua
+739 : Kalon
+740 : Loni
+741 : Dezbalo
+742 : Alez Maracal
+743 : Ze Calran
+744 : Merdolta
+745 : Marcon
+746 : Farsaido
+747 : Asgua
+748 : Lacho
+749 : Maluena
+750 : Maneraz
+751 : Lega Lega
+752 : Marm Alesa
+753 : Maw Aghiran
+754 : Milgua
+755 : Faraio
+756 : Eriguan
+757 : Delasey
+758 : Roui
+759 : Tiegouei
+760 : Kameni
+761 : Matoukou
+762 : Song
+763 : Geremi
+764 : Atouba
+765 : Makoun
+766 : Saidou
+767 : Douala
+768 : Kome
+769 : Eto'o
+770 : Webó
+771 : Souleymanou
+772 : Bikey
+773 : Perrier Doumbe
+774 : Angbwa
+775 : Bilayi Ateba
+776 : Wamfor
+777 : Djemba Djemba
+778 : M'bia
+779 : Feuchine
+780 : Emana
+781 : Olembé
+782 : Meyong Ze
+783 : Tipamezie
+784 : Tone
+785 : Malyorras
+786 : Ebou
+787 : Bolgo
+788 : Zokora
+789 : Yaya Toure
+790 : Kader Keita
+791 : Akale
+792 : Kalou
+793 : Doltra
+794 : Nimorekaban
+795 : Barnard
+796 : Kouassi
+797 : Demoro
+798 : Donaloe
+799 : Zoro
+800 : Furua
+801 : Yada Hipo
+802 : Roznac
+803 : Basero Hone
+804 : Bazz
+805 : Dendone
+806 : Kiemoifun
+807 : Mellgah
+808 : Kubon
+809 : Perkile
+810 : Puste
+811 : Eri Allo
+812 : Ellnen
+813 : Aruiwah
+814 : Mucarri
+815 : Vedosak
+816 : Guiram
+817 : Arrow
+818 : Orue
+819 : Qurum
+820 : Ilkha Allant
+821 : Simfe
+822 : Zatapei
+823 : Halmoroat
+824 : Dorsoux
+825 : Boltongha
+826 : Pircang
+827 : Olloant
+828 : Tel Mayro
+829 : Enyeama
+830 : Yobo
+831 : Enakahire
+832 : Odiah
+833 : Taiwo
+834 : Yussuf
+835 : Utaka
+836 : Obodo
+837 : Mikel
+838 : Martins
+839 : Aghahowa
+840 : Ejide
+841 : Nwaneri
+842 : Udeze
+843 : Olofinjana
+844 : Kaita
+845 : Lawal
+846 : Oruma
+847 : Okocha
+848 : Kanu
+849 : Odemwingie
+850 : Makinwa
+851 : Obinna
+852 : Marlin
+853 : Monic
+854 : A. Mokoena
+855 : Tau
+856 : Katza
+857 : Mabizela
+858 : Pienaar
+859 : Buckley
+860 : Vilakazi
+861 : Zuma
+862 : Bartlett
+863 : Joseph
+864 : Kannemeyer
+865 : Gaxa
+866 : Carnell
+867 : Sheppard
+868 : Von Heydon
+869 : Arthur Zwane
+870 : Mphela
+871 : Nkosi
+872 : Nomvethe
+873 : McCarthy
+874 : Raselemane
+875 : Babari
+876 : Aubo
+877 : Nilangua
+878 : Tchandoi
+879 : Alteleza
+880 : Romeil
+881 : Ciril Tale
+882 : Jay Seilna
+883 : Mlo Saylain
+884 : Azanimeil
+885 : Mama Daker
+886 : Tchangton
+887 : Oknali
+888 : Aloy
+889 : Feyton
+890 : Toyna
+891 : Alairt
+892 : Ariagau
+893 : Actoh
+894 : Donaitqui
+895 : Eyro
+896 : Oyungude
+897 : Masira
+898 : Bufnjel
+899 : Jaynie
+900 : Valeme
+901 : Haten Trahelci
+902 : Jannta
+903 : Muwani
+904 : Buazisi
+905 : Chiromi
+906 : Nourie
+907 : Jaili
+908 : Chirne
+909 : Negola
+910 : Karauni
+911 : Melrei
+912 : Aladin Yaina
+913 : Ajay
+914 : Nalni
+915 : Godhane
+916 : Mekna
+917 : Bay Sargo
+918 : Echegili
+919 : Gemandiar
+920 : Dagi Nemetos
+921 : Bezana
+922 : Urenas
+923 : Sevalre
+924 : Malon
+925 : Dazee Unazoboca
+926 : Sols
+927 : nez
+928 : Filquera
+929 : Centena
+930 : Wantose
+931 : Ronny Gonez
+932 : Melen
+933 : Agutello
+934 : Barjoze
+935 : Rondelaz
+936 : Dorlanda
+937 : Wlanaz
+938 : Aquijuarna
+939 : Bortez
+940 : C.Hediaz
+941 : Nudrin
+942 : Sagoiro
+943 : Bentorna
+944 : O. Sánchez
+945 : Márquez
+946 : Osorio
+947 : Salcido
+948 : Pardo
+949 : Torrado
+950 : Mario Méndez
+951 : Pineda
+952 : Bravo
+953 : Franco
+954 : Borgetti
+955 : Corona
+956 : Ochoa
+957 : Suárez
+958 : F. Rodríguez
+959 : J. A. Castro
+960 : R. Garcia
+961 : Ramón Morales
+962 : Guardado
+963 : L. E. Pérez
+964 : Zinha
+965 : Arellano
+966 : Kikin
+967 : Hisetip
+968 : Sanache
+969 : Dis Lawnece
+970 : Sin Gran
+971 : Erie Job
+972 : Yorb
+973 : Barullo
+974 : Thegadeut
+975 : Cames Elpawa
+976 : Corea Sareym
+977 : Subbero Jay
+978 : Jacom
+979 : Ikmince
+980 : Andrews
+981 : Corikes
+982 : Charlbinson
+983 : Aulze Wetty
+984 : Toni Werch
+985 : Walang
+986 : Latepie
+987 : Scoklant
+988 : Jilbohou
+989 : Guito
+990 : Kaynah
+991 : Ports
+992 : Olieve
+993 : Chilinder
+994 : Loghints
+995 : Reila
+996 : Martomoeny
+997 : Beyagurry
+998 : Convey
+999 : Dotan
+1000 : Marcroad
+1001 : Hallaso
+1002 : Hahnemann
+1003 : Bocanegra
+1004 : Berlanter
+1005 : Cornet
+1006 : Anewaright
+1007 : Olafsen
+1008 : Olmilen
+1009 : Dewlay
+1010 : Ela Jones
+1011 : Singo
+1012 : Woole
+1013 : Abbondanzieri
+1014 : Ayala
+1015 : Heinze
+1016 : Burdisso
+1017 : Sorín
+1018 : Mascherano
+1019 : Cambiasso
+1020 : Maxi Rodríguez
+1021 : Riquelme
+1022 : Saviola
+1023 : Crespo
+1024 : Leo Franco
+1025 : Ustari
+1026 : G. Milito
+1027 : Coloccini
+1028 : Cufre
+1029 : Lucho González
+1030 : Scaloni
+1031 : Aimar
+1032 : Palacio
+1033 : Messi
+1034 : Tevez
+1035 : Cruz
+1036 : Dida
+1037 : Lúcio
+1038 : Juan
+1039 : Cafu
+1040 : Roberto Carlos
+1041 : Emerson
+1042 : Zé Roberto
+1043 : Kaka'
+1044 : Ronaldinho
+1045 : Adriano
+1046 : Ronaldo
+1047 : Júlio César
+1048 : Rogerio Ceni
+1049 : Luisão
+1050 : Cris
+1051 : Ricardinho
+1052 : Cicinho
+1053 : Mineiro
+1054 : Gilberto Silva
+1055 : Gilberto
+1056 : Juninho
+1057 : Robinho
+1058 : Fred
+1059 : Bravo
+1060 : Rojas
+1061 : P. Contreras
+1062 : Olarra
+1063 : Ormeño
+1064 : Acuña
+1065 : Iturra
+1066 : Mark González
+1067 : Valdivia
+1068 : Luis Jimenez
+1069 : Navia
+1070 : Herrera
+1071 : Pinto
+1072 : Vargas
+1073 : Zenteno
+1074 : Jara
+1075 : J. Contreras
+1076 : Maldonado
+1077 : Valdes
+1078 : M. Fernández
+1079 : Humberto Suazo
+1080 : Rubio
+1081 : Galaz
+1082 : Luz Malonaguez
+1083 : Perea
+1084 : Cristian Zapata
+1085 : Omazeca
+1086 : Parc
+1087 : Voutaz
+1088 : Vietorla
+1089 : Elan Songo
+1090 : Truhor Moran
+1091 : Muruzzo
+1092 : Rogatera
+1093 : Ostar Coldona
+1094 : Amiles
+1095 : Del Crauz
+1096 : Naume
+1097 : Palseco
+1098 : Carmora
+1099 : Aguilar
+1100 : Carullorin
+1101 : Polinuo
+1102 : Dorasquiz
+1103 : Yalino
+1104 : Reytamla
+1105 : Mora
+1106 : I. Hurtado
+1107 : G. Espinoza
+1108 : De La Cruz
+1109 : Reasco
+1110 : Castillo
+1111 : E. Tenorio
+1112 : Valencia
+1113 : Méndez
+1114 : Delgado
+1115 : Carlos Tenorio
+1116 : Villafuerte
+1117 : Lanza
+1118 : Guagua
+1119 : Perlaza
+1120 : Marlón Ayoví
+1121 : Urrutia
+1122 : Ambrossi
+1123 : Saritama
+1124 : Lara
+1125 : Benítez
+1126 : Kaviedes
+1127 : Borja
+1128 : Villar
+1129 : J. C. Cáceres
+1130 : Gamarra
+1131 : Caniza
+1132 : Toledo
+1133 : Toro Acuña
+1134 : Paredes
+1135 : Bonet
+1136 : Riveros
+1137 : Santa Cruz
+1138 : Haedo Valdez
+1139 : Bobadilla
+1140 : Derlis Gómez
+1141 : Manzur
+1142 : Da Silva
+1143 : Jorge Núñez
+1144 : Gavilán
+1145 : Barreto
+1146 : Montiel
+1147 : J. D. Santos
+1148 : Cuevas
+1149 : Cabañas
+1150 : Dante López
+1151 : Butron
+1152 : Villalta
+1153 : A. Rodríguez
+1154 : Galliquio
+1155 : Vargas
+1156 : Reiner Torres
+1157 : Zegarra
+1158 : Farfán
+1159 : Cominges
+1160 : Vasallo
+1161 : Guerrero
+1162 : E. Delgado
+1163 : Acasiete
+1164 : Salazar
+1165 : Prado
+1166 : Vílchez
+1167 : Cevasco
+1168 : Cruzado
+1169 : Solano
+1170 : Olcese
+1171 : Pedro García
+1172 : Pizzaro
+1173 : Ross
+1174 : Carini
+1175 : Lugano
+1176 : Valdez
+1177 : Diogo
+1178 : D. Rodríguez
+1179 : Diego Pérez
+1180 : P. García
+1181 : Ruben Olivera
+1182 : Zalayeta
+1183 : Forlán
+1184 : Vargas
+1185 : Viera
+1186 : Oscar Castro
+1187 : Godín
+1188 : D. López
+1189 : P. Lima
+1190 : Pouso
+1191 : Giacomazzi
+1192 : Varela
+1193 : Recoba
+1194 : V. Sánchez
+1195 : Estoyanoff
+1196 : Abreu
+1197 : Minarpo
+1198 : Glomhamod
+1199 : Rezaei
+1200 : Dagaka
+1201 : Noroszi
+1202 : Nekounam
+1203 : Telmbarak
+1204 : Maquelweid
+1205 : Kaquetz
+1206 : Hatenheis
+1207 : Dahoo
+1208 : Naurhodozan
+1209 : Tayrger
+1210 : Bukhtiazadeh
+1211 : Sabiji
+1212 : Naulgua
+1213 : Maganuchi
+1214 : Shargui
+1215 : Zaniero
+1216 : Hanai
+1217 : Kamarapon
+1218 : Bogodani
+1219 : Enosaly
+1220 : Kawaguchi
+1221 : Tsuboi
+1222 : Miyamoto
+1223 : Nakazawa
+1224 : Komano
+1225 : Santos
+1226 : H. Nakata
+1227 : Fukunishi
+1228 : Nakamura
+1229 : Yanagisawa
+1230 : Takahara
+1231 : Doi
+1232 : Narazaki
+1233 : Moniwa
+1234 : Kaji
+1235 : K. Nakata
+1236 : Endo
+1237 : Inamoto
+1238 : Ogasawara
+1239 : Ono
+1240 : Tamada
+1241 : Oguro
+1242 : Maki
+1243 : Zaga
+1244 : Tarlar
+1245 : A. Mejiyamyuri
+1246 : Anet Domali
+1247 : Sulimai
+1248 : Argo
+1249 : Otam
+1250 : Somari
+1251 : An Teyrako
+1252 : Nurumi
+1253 : Agi Pakarani
+1254 : Delye
+1255 : Khogler
+1256 : Agi Siby
+1257 : Aya Bile
+1258 : Altamilan
+1259 : An Habori
+1260 : An Musammad
+1261 : Akarm
+1262 : Alglorb
+1263 : Mak Ahsai
+1264 : Jaler
+1265 : An Habri
+1266 : Lee Woon Jae
+1267 : Choi Jin Cheul
+1268 : Kim Young Chul
+1269 : Song Chong Gug
+1270 : Lee Young Pyo
+1271 : Lee Ho
+1272 : Lee Eul Yong
+1273 : Ahn Jung Hwan
+1274 : Lee Chun Soo
+1275 : Park Ji Sung
+1276 : Cho Jae Jin
+1277 : Kim Young Kwang
+1278 : Kim Yong Dae
+1279 : Kim Jin Kyu
+1280 : Kim Sang Sik
+1281 : Cho Won Hee
+1282 : Kim Dong Jin
+1283 : Kim Nam Il
+1284 : Baek Ji Hoon
+1285 : Kim Do Heon
+1286 : Chung Kyung Ho
+1287 : Park Chu Young
+1288 : Seol Ki Hyeon
+1289 : Schwarzer
+1290 : Moore
+1291 : Neill
+1292 : Chipperfield
+1293 : Grella
+1294 : Wilkshire
+1295 : Culina
+1296 : Emerton
+1297 : Bresciano
+1298 : Kewell
+1299 : Viduka
+1300 : Kalac
+1301 : Covic
+1302 : Popovic
+1303 : Beauchamp
+1304 : Milligan
+1305 : Cahill
+1306 : Lazaridis
+1307 : Skoko
+1308 : Sterjovski
+1309 : Aloisi
+1310 : Archie Thompson
+1311 : Kennedy
+1312 : Burton
+1313 : Chiringjane
+1314 : Molna
+1315 : Coltan
+1316 : Wootang
+1317 : Slayran
+1318 : Blowm
+1319 : Peakren
+1320 : Chiringbone
+1321 : Hadias
+1322 : Halnats
+1323 : Shelearn
+1324 : Siyanen
+1325 : Adion
+1326 : Kilcan
+1327 : Imghe
+1328 : Horner
+1329 : Galbone
+1330 : Roden
+1331 : Burdner
+1332 : Il Rance
+1333 : Linden
+1334 : Kiuden
+1335 : Eroi
+1336 : Joersann
+1337 : Tremarz
+1338 : Bolque
+1339 : Argu
+1340 : Geanmeque
+1341 : Termou
+1342 : Gillonai
+1343 : Proquinei
+1344 : Roznin
+1345 : Charlei
+1346 : Barlei
+1347 : Bruin
+1348 : Leghasci
+1349 : Pooroe
+1350 : Deroem
+1351 : Filmondin
+1352 : Teisin
+1353 : Gigen
+1354 : Fioelle
+1355 : Broeme
+1356 : Putam
+1357 : Calcoma
+1358 : Maldor
+1359 : Vard
+1360 : Shargenhend
+1361 : Behrengauna
+1362 : Bolckos
+1363 : Hoeirass
+1364 : Buntarler
+1365 : Omaheld
+1366 : Gjanotzki
+1367 : Herekitein
+1368 : Mjarnie
+1369 : Itzmoler
+1370 : Kolmann
+1371 : Zoner
+1372 : Burckland
+1373 : Bnarck
+1374 : Schelnow
+1375 : Maletz
+1376 : Rewtelize
+1377 : Lisagawski
+1378 : Bilkos
+1379 : Vauner
+1380 : Clantzgan
+1381 : Zoru
+1382 : Geancarle
+1383 : Benboli
+1384 : Shirme
+1385 : Corgacci
+1386 : Ormani
+1387 : Taugani
+1388 : Carnalli
+1389 : Corthan
+1390 : Loggu
+1391 : Gregollini
+1392 : Zervbo
+1393 : Baroini
+1394 : Vayengoddo
+1395 : Almelini
+1396 : De Libro
+1397 : Lindella
+1398 : Maroghi
+1399 : Lon Barron
+1400 : Sorua
+1401 : Doramore
+1402 : Sjtacchi
+1403 : Verroni
+1404 : Vorksoot
+1405 : Radigalhen
+1406 : Vaar
+1407 : Slowbear
+1408 : Kjuna
+1409 : Von Harten
+1410 : Jaltang
+1411 : Niilsentz
+1412 : Rak
+1413 : Cwarim
+1414 : Rezengreise
+1415 : Von Heikemen
+1416 : Romaal Kultan
+1417 : Von Telton
+1418 : Raukoores
+1419 : Vol Raame
+1420 : Waltoor
+1421 : Elem Kultan
+1422 : Vunenklma
+1423 : Milneu
+1424 : Gulaas
+1425 : Karsaal
+1426 : Von Bolsen
+1427 : Pulzato
+1428 : Runzal
+1429 : Blone
+1430 : Curalle
+1431 : Barenqua
+1432 : Giuraqui
+1433 : Orzeikeitea
+1434 : Bujutava
+1435 : Herjote
+1436 : Malgani
+1437 : Bazqueni
+1438 : Ferem
+1439 : Palteza
+1440 : Luis Caytano
+1441 : Tarmeteli
+1442 : Calassi
+1443 : Rogueiro
+1444 : Alanendo
+1445 : Anlleroz
+1446 : Bencom
+1447 : Luzara
+1448 : Querant
+1449 : Baquistata
+1450 : Finigho
+1451 : Piras
+1452 : Bruwatto
+1453 : Carl Andeson
+1454 : Edimendo
+1455 : Cradalm
+1456 : Gialrin
+1457 : Lidoanho
+1458 : Palm
+1459 : Jionalgio
+1460 : Torsen
+1461 : Taralm
+1462 : Lon Paerra
+1463 : Jainar
+1464 : Dorte
+1465 : Tor Serina
+1466 : Fuhren
+1467 : Solqueras
+1468 : Zilre
+1469 : Rasan
+1470 : Leymauro
+1471 : Benar
+1472 : Camre
+1473 : Lehmann
+1474 : Toure
+1475 : Adebayor
+1476 : Almunia
+1477 : Song Bilong
+1478 : Clichy
+1479 : Hoyte
+1480 : Flamini
+1481 : Diaby
+1482 : Lauren
+1483 : A. Hleb
+1484 : Julio Baptista
+1485 : Poom
+1486 : Cygan
+1487 : Garry
+1488 : Aliadiere
+1489 : Lupoli
+1490 : Ridgewell
+1491 : Samuel
+1492 : Mccann
+1493 : Barry
+1494 : Agbonlahor
+1495 : Moore
+1496 : Ángel
+1497 : S. Taylor
+1498 : M. Laursen
+1499 : Cahill
+1500 : Bouma
+1501 : Craig Gardner
+1502 : Hendrie
+1503 : Whittingham
+1504 : Berger
+1505 : Friedel
+1506 : Khizanishvili
+1507 : Savage
+1508 : Bentley
+1509 : Jason Roberts
+1510 : Enckelman
+1511 : Nelsen
+1512 : Todd
+1513 : Matteo
+1514 : Gray
+1515 : Mceveley
+1516 : Tugay
+1517 : Peter
+1518 : Kuqi
+1519 : Gallagher
+1520 : Nonda
+1521 : Jason Brown
+1522 : Andy Taylor
+1523 : Eddie Nolan
+1524 : Kane
+1525 : Derbyshire
+1526 : Jeffers
+1527 : Ben Haim
+1528 : Diagne Faye
+1529 : Hunt
+1530 : Gardner
+1531 : Campo
+1532 : Speed
+1533 : Nolan
+1534 : Diouf
+1535 : K. Davies
+1536 : Walker
+1537 : Sam Ashton
+1538 : Al Habsi
+1539 : Tal
+1540 : Fortune
+1541 : Pedersen
+1542 : Vaz Te
+1543 : Anelka
+1544 : Fortune
+1545 : Hreidarsson
+1546 : Young
+1547 : El Karkouri
+1548 : Faye
+1549 : Holland
+1550 : Ambrose
+1551 : B. Hughes
+1552 : Hasselbaink
+1553 : D. Bent
+1554 : Andersen
+1555 : Sorondo
+1556 : Gibbs
+1557 : Traoré
+1558 : Sam
+1559 : J. Thomas
+1560 : M. Bent
+1561 : Lisbie
+1562 : Randolph
+1563 : Sankofa
+1564 : Youga
+1565 : Nathan Ashton
+1566 : Gíslason
+1567 : James Walker
+1568 : Euell
+1569 : Essien
+1570 : Drogba
+1571 : Cudicini
+1572 : Hilário
+1573 : Lassana Diarra
+1574 : Wright-Phillips
+1575 : Ballack
+1576 : Kalou
+1577 : Howard
+1578 : Hibbert
+1579 : P. Neville
+1580 : Arteta
+1581 : Osman
+1582 : Beattie
+1583 : Wright
+1584 : Stubbs
+1585 : Mark Hughes
+1586 : Lescott
+1587 : Naysmith
+1588 : Pistone
+1589 : Carsley
+1590 : Van der Meyde
+1591 : Vaughan
+1592 : Andrew Johnson
+1593 : Turner
+1594 : Ruddy
+1595 : Boyle
+1596 : Vidarsson
+1597 : Anichebe
+1598 : Niemi
+1599 : Christanval
+1600 : Pearce
+1601 : Rosenior
+1602 : Quedrue
+1603 : Bullard
+1604 : Bouba Diop
+1605 : M. Brown
+1606 : Helguson
+1607 : John
+1608 : Crossley
+1609 : Knight
+1610 : Volz
+1611 : Pembridge
+1612 : Simon Elliott
+1613 : Timlin
+1614 : Elrich
+1615 : Radzinski
+1616 : Mcbride
+1617 : Jaroslav Drobny
+1618 : Legwinski
+1619 : Matty Collins
+1620 : Chris James
+1621 : Malbranque
+1622 : Ehui
+1623 : Sissoko
+1624 : Bellamy
+1625 : Fowler
+1626 : Dudek
+1627 : Paletta
+1628 : Warnock
+1629 : Guthrie
+1630 : Zenden
+1631 : Pennant
+1632 : Fábio Aurélio
+1633 : Paul Anderson
+1634 : Sinama Pongolle
+1635 : Mellor
+1636 : Distin
+1637 : Mills
+1638 : Thatcher
+1639 : Dabo
+1640 : Reyna
+1641 : Barton
+1642 : Sinclair
+1643 : Corradi
+1644 : Samaras
+1645 : Weaver
+1646 : Micah Richards
+1647 : Matthew Mills
+1648 : Sun Jihai
+1649 : Onuoha
+1650 : Hamann
+1651 : Sibierski
+1652 : Ireland
+1653 : Dickov
+1654 : Vassel
+1655 : Andy Cole
+1656 : K. Schmeichel
+1657 : Hart
+1658 : Jordan
+1659 : Beasley
+1660 : Ishmael Miller
+1661 : Brown
+1662 : Evra
+1663 : Scholes
+1664 : Giggs
+1665 : Vidic
+1666 : D. Jones
+1667 : Richardson
+1668 : J.S. Park
+1669 : A. Smith
+1670 : Solskjær
+1671 : Giuseppe Rossi
+1672 : Huth
+1673 : Woodgate
+1674 : Parnaby
+1675 : Boateng
+1676 : Rochemback
+1677 : James Morrison
+1678 : Adam Johnson
+1679 : Yakubu
+1680 : Turnbull
+1681 : Riggott
+1682 : Ehiogu
+1683 : Southgate
+1684 : Anthony McMahon
+1685 : Arca
+1686 : Parlour
+1687 : Catermole
+1688 : Mendieta
+1689 : Christie
+1690 : Maccarone
+1691 : Hines
+1692 : Wheater
+1693 : Davies
+1694 : Andrew Taylor
+1695 : Bates
+1696 : Kennedy
+1697 : Liddle
+1698 : Walker
+1699 : Craddock
+1700 : Bramble
+1701 : Carr
+1702 : Babayaro
+1703 : Butt
+1704 : Parker
+1705 : Ameobi
+1706 : Harper
+1707 : Steven Taylor
+1708 : Ramage
+1709 : Gate
+1710 : Dyer
+1711 : Alan O'brien
+1712 : Milner
+1713 : Clark
+1714 : N'Zogbia
+1715 : Luque
+1716 : Huntington
+1717 : Pattison
+1718 : Kiely
+1719 : Primus
+1720 : Pamarot
+1721 : M. Taylor
+1722 : Sean Davis
+1723 : Pedro Mendes
+1724 : O'Neil
+1725 : Mornar
+1726 : Lualua
+1727 : Mwaruwari
+1728 : Ashdown
+1729 : Stefanovic
+1730 : Griffin
+1731 : Glen Johnson
+1732 : R. Hughes
+1733 : D. Thompson
+1734 : Songo'o
+1735 : Jason Pearce
+1736 : Ibrahima Sonko
+1737 : Ingimarsson
+1738 : Murty
+1739 : Shorey
+1740 : Harper
+1741 : Sidwell
+1742 : Little
+1743 : Kitson
+1744 : Stack
+1745 : Federici
+1746 : Aaron Brown
+1747 : Halls
+1748 : Osano
+1749 : Gunnarsson
+1750 : Cox
+1751 : Hunt
+1752 : Oster
+1753 : Seol Ki Hyeon
+1754 : Lita
+1755 : Long
+1756 : Hayes
+1757 : Morgan
+1758 : Lucketti
+1759 : Unsworth
+1760 : Jagielka
+1761 : Tonge
+1762 : Geary
+1763 : Armstrong
+1764 : Webber
+1765 : Hulse
+1766 : Bennett
+1767 : McFadzean
+1768 : Sommeil
+1769 : C. Davis
+1770 : Bromby
+1771 : Kozluk
+1772 : Li Tie
+1773 : Quinn
+1774 : Nade
+1775 : Kabba
+1776 : Akinbiyi
+1777 : Shipperley
+1778 : Short
+1779 : Leigertwood
+1780 : Law
+1781 : Horwood
+1782 : Wright
+1783 : Montgomery
+1784 : Ifill
+1785 : Stephen Quinn
+1786 : Hao Haidong
+1787 : Dawson
+1788 : King
+1789 : Stalteri
+1790 : Y.P. Lee
+1791 : Davids
+1792 : Berbatov
+1793 : Cerny
+1794 : Gardner
+1795 : Davenport
+1796 : Assou Ekotto
+1797 : Ifil
+1798 : Danny Murphy
+1799 : Huddlestone
+1800 : Reto Ziegler
+1801 : Ghaly
+1802 : Defoe
+1803 : Fülöp
+1804 : O'Hara
+1805 : Routledge
+1806 : Lee Barnard
+1807 : Mido
+1808 : Foster
+1809 : Mackay
+1810 : DeMerit
+1811 : Doyley
+1812 : Stewart
+1813 : Mahon
+1814 : Spring
+1815 : James Chambers
+1816 : Ashley Young
+1817 : King
+1818 : Henderson
+1819 : Richard Lee
+1820 : Carlisle
+1821 : Mariappa
+1822 : Powell
+1823 : Osborne
+1824 : Blizzard
+1825 : Bangura
+1826 : Gill
+1827 : D. Francis
+1828 : McNamee
+1829 : Bouazza
+1830 : Grant
+1831 : Chamberlain
+1832 : Kamara
+1833 : Diagouraga
+1834 : Seanla
+1835 : Green
+1836 : A. Ferdinand
+1837 : Konchesky
+1838 : Reo Coker
+1839 : Mullins
+1840 : Benayoun
+1841 : Bowyer
+1842 : Harewood
+1843 : Carroll
+1844 : Spector
+1845 : McCartney
+1846 : Etherington
+1847 : Newton
+1848 : Sheringham
+1849 : C. Cole
+1850 : Ashton
+1851 : Zamora
+1852 : Walker
+1853 : Reid
+1854 : Ephraim
+1855 : Kirkland
+1856 : Hall
+1857 : De Zeeuw
+1858 : Boyce
+1859 : Baines
+1860 : Henri Camara
+1861 : Heskey
+1862 : Pollitt
+1863 : Filan
+1864 : Jackson
+1865 : Mcmillan
+1866 : David Wright
+1867 : Ryan Taylor
+1868 : Teale
+1869 : Johansson
+1870 : Cywka
+1871 : Connolly
+1872 : Cool
+1873 : Mignot
+1874 : Sagna
+1875 : Radet
+1876 : F. Thomas
+1877 : B. Cheyrou
+1878 : Alain Traoré
+1879 : Chabert
+1880 : Kaalabane
+1881 : Vadócz
+1882 : Bolf
+1883 : Martin
+1884 : Jaures
+1885 : Yebda
+1886 : Pedretti
+1887 : Mathis
+1888 : Issa Ba
+1889 : Basso
+1890 : Kaboul
+1891 : Lejeune
+1892 : Ramé
+1893 : Henrique
+1894 : Planus
+1895 : Faubert
+1896 : Jurietti
+1897 : Menegazzo
+1898 : Alonso
+1899 : Smicer
+1900 : Micoud
+1901 : Laslandes
+1902 : Darcheville
+1903 : Valverde
+1904 : Beto
+1905 : Cid
+1906 : Baysse
+1907 : Marange
+1908 : Ted Lavie
+1909 : Mavuba
+1910 : Ducasse
+1911 : Francia
+1912 : E. Perea
+1913 : Chamakh
+1914 : S. Dalmat
+1915 : Yohann Pelé
+1916 : Basa
+1917 : Cerdan
+1918 : Olivier Thomas
+1919 : Bonnart
+1920 : Coutadeur
+1921 : Ismaël Bangoura
+1922 : Matsui
+1923 : Grafiti
+1924 : Samassa
+1925 : Ferrand
+1926 : Roche
+1927 : Louvion
+1928 : Camara
+1929 : Fischer
+1930 : Baal
+1931 : Douillard
+1932 : Sessegnon
+1933 : Loriot
+1934 : Fanchone
+1935 : De Melo
+1936 : Lucau
+1937 : Paulo André
+1938 : Calvé
+1939 : Itandje
+1940 : Gillet
+1941 : Hilton
+1942 : Demont
+1943 : Vignal
+1944 : Keita
+1945 : Boukari
+1946 : Thomert
+1947 : Jussie
+1948 : Cousin
+1949 : Brocard
+1950 : Chabbert
+1951 : Zayatte
+1952 : Coulibaly
+1953 : Diame
+1954 : Barul
+1955 : Marco Ramos
+1956 : Sidi Yaya Keita
+1957 : Lacourt
+1958 : Carrière
+1959 : Jomaâ
+1960 : T. M. Sylva
+1961 : Schumitz
+1962 : Plestan
+1963 : Chalmé
+1964 : Tafforeau
+1965 : Dumont
+1966 : Michel Bastos
+1967 : Bodmer
+1968 : Malicki
+1969 : Vitakic
+1970 : Franquart
+1971 : Tavlaridis
+1972 : Zywiecki
+1973 : Lichtsteiner
+1974 : Cabaye
+1975 : Debuchy
+1976 : Youla
+1977 : Fauvergue
+1978 : Audel
+1979 : Lacroix
+1980 : Pichon
+1981 : Owona
+1982 : Lepostollec
+1983 : Samuel Robail
+1984 : Mirallas
+1985 : Mathieu Robail
+1986 : Audard
+1987 : Boutruche
+1988 : Marchal
+1989 : Ciani
+1990 : Morel
+1991 : Mansouri
+1992 : Saïfi
+1993 : Le Pen
+1994 : Fiorèse
+1995 : Abriel
+1996 : M'bodji
+1997 : Cappone
+1998 : Recorbet
+1999 : Genton
+2000 : Barrientos
+2001 : Moullec
+2002 : Jallet
+2003 : Yesso
+2004 : Ewolo
+2005 : Pedron
+2006 : Rachmane Barry
+2007 : Bourhani
+2008 : Rémy Riou
+2009 : Medjani
+2010 : Dansoko
+2011 : Pinard
+2012 : Cacapa
+2013 : Clerc
+2014 : Toulalan
+2015 : Vercoutre
+2016 : Hartock
+2017 : Squillaci
+2018 : Réveillère
+2019 : Berthod
+2020 : Ben Arfa
+2021 : Benzema
+2022 : Benhamida
+2023 : Hima
+2024 : Idangar
+2025 : Bettiol
+2026 : Carrasso
+2027 : Civelli
+2028 : Zubar
+2029 : Beye
+2030 : Lamouchi
+2031 : Cana
+2032 : Bamogo
+2033 : Pagis
+2034 : Niang
+2035 : Hamel
+2036 : Cantareil
+2037 : Leo
+2038 : Mame N'Diaye
+2039 : Valbuena
+2040 : Nasri
+2041 : Luyindula
+2042 : Djibril Cissé
+2043 : T. Maoulida
+2044 : Sennaoui
+2045 : Ba
+2046 : Hassoun Camara
+2047 : Bocaly
+2048 : Roma
+2049 : Monsoreau
+2050 : Modesto
+2051 : Bernardi
+2052 : Gakpe
+2053 : Di Vaio
+2054 : Warmuz
+2055 : Mangani
+2056 : Gerard
+2057 : Dos Santos
+2058 : Martin
+2059 : Licata
+2060 : Meriem
+2061 : Grax
+2062 : Kallon
+2063 : Menez
+2064 : Nimani
+2065 : Bracigliano
+2066 : Diakhaté
+2067 : Puygrenier
+2068 : Chrétien
+2069 : Biancalani
+2070 : Berenguer
+2071 : N'Guemo
+2072 : Duchemin
+2073 : Zerka
+2074 : Sarkissian
+2075 : Kim
+2076 : Sorin
+2077 : André Luiz
+2078 : Lecluse
+2079 : Sapina
+2080 : Adailton
+2081 : B. Gavanon
+2082 : Khouma Keita
+2083 : Brison
+2084 : Chouleur
+2085 : Curbelo
+2086 : Rudolf
+2087 : Dosunmu
+2088 : Sauget
+2089 : Guerriero
+2090 : Hamdani
+2091 : Cetto
+2092 : Guillon
+2093 : Cubilier
+2094 : Signorino
+2095 : Capoue
+2096 : Boukhari
+2097 : Mamadou Diallo
+2098 : Heurtebis
+2099 : El Mourabet
+2100 : Ca
+2101 : Da Rocha
+2102 : Savinaud
+2103 : Dimitrijevic
+2104 : Rossi
+2105 : Keseru
+2106 : Oliech
+2107 : Payet
+2108 : Lloris
+2109 : Abardonado
+2110 : Yahia
+2111 : Fanni
+2112 : Varrault
+2113 : Echouafni
+2114 : Balmont
+2115 : Rool
+2116 : Vahirua
+2117 : Bellion
+2118 : Moussilou
+2119 : Grégorini
+2120 : Jérémie Moreau
+2121 : Gace
+2122 : Kanté
+2123 : Drissa Diakité
+2124 : Ederson
+2125 : Scotto
+2126 : S. Camara
+2127 : Larbi
+2128 : Fauconnier
+2129 : Padovani
+2130 : Veigneau
+2131 : Yépes
+2132 : B. Mendy
+2133 : Armand
+2134 : Édouard Cissé
+2135 : Rothen
+2136 : Paulo César
+2137 : Pancrate
+2138 : P. A. Frau
+2139 : Alonzo
+2140 : Badiane
+2141 : Sammy Traoré
+2142 : Pietre
+2143 : M'Bami
+2144 : C. Rodríguez
+2145 : Hellebuyck
+2146 : Amara Diané
+2147 : Djadjedje
+2148 : Nicolas Cousin
+2149 : Dramé
+2150 : Baning
+2151 : Boskovic
+2152 : Pouplin
+2153 : Bourillon
+2154 : Faty
+2155 : Jeunechamp
+2156 : Sorlin
+2157 : Cheyrou
+2158 : Moreira
+2159 : Hadji
+2160 : Monterrubio
+2161 : Briand
+2162 : Revault
+2163 : C. T. Ndiaye
+2164 : Adailton
+2165 : Melchiot
+2166 : Marveaux
+2167 : Mvuemba
+2168 : Didot
+2169 : Sow
+2170 : Danze
+2171 : Papakouli Diop
+2172 : N'Guema
+2173 : Ekoko
+2174 : Janot
+2175 : Hognon
+2176 : Camara
+2177 : Diatta
+2178 : Ilunga
+2179 : Sablé
+2180 : Landrin
+2181 : Bilos
+2182 : Feindouno
+2183 : Ilan
+2184 : Piquionne
+2185 : Viviani
+2186 : Perquis
+2187 : F. Diawara
+2188 : Mouhamadou Dabo
+2189 : Tiene
+2190 : Perrin
+2191 : Hautcoeur
+2192 : Dernis
+2193 : Houri
+2194 : Piatti
+2195 : Sakho
+2196 : Gomis
+2197 : Moulin
+2198 : Mermillod
+2199 : Guarín
+2200 : Regnault
+2201 : Henin
+2202 : Sartre
+2203 : Lachor
+2204 : Ducourtioux
+2205 : Belhadj
+2206 : Le Moigne
+2207 : Stephane Noro
+2208 : Mokaké
+2209 : G. Pujol
+2210 : Boutabout
+2211 : Trevisan
+2212 : Fabre
+2213 : Ambourouet
+2214 : Abdou
+2215 : Amalfitano
+2216 : Bastien
+2217 : Jau
+2218 : Ouadah
+2219 : Marin
+2220 : Maurice Belay
+2221 : Richert
+2222 : Brechet
+2223 : Diawara
+2224 : Daf
+2225 : Tosic
+2226 : Pitau
+2227 : Jerome Leroy
+2228 : Isabey
+2229 : Ziani
+2230 : Birsa
+2231 : Álvaro
+2232 : Gavanon
+2233 : Afolabi
+2234 : João Miranda
+2235 : Potillon
+2236 : Pichot
+2237 : Ndaw
+2238 : Lonfat
+2239 : Brunel
+2240 : Mézague
+2241 : Zairi
+2242 : Dagano
+2243 : Quercia
+2244 : Deichelbohrer
+2245 : Josse
+2246 : Bühler
+2247 : Séne
+2248 : Zerara
+2249 : Genghini
+2250 : Le Tallec
+2251 : Erding
+2252 : Douchez
+2253 : Arribagé
+2254 : Aubey
+2255 : Ebondo
+2256 : Mathieu
+2257 : Dieuze
+2258 : Fofana
+2259 : Batlles
+2260 : Mansare
+2261 : Benvegnu
+2262 : Alseni Camara
+2263 : Congre
+2264 : Fabinho
+2265 : Taïder
+2266 : Sirieix
+2267 : Bonnet
+2268 : Akpa Akpro
+2269 : Robic
+2270 : Bergougnoux
+2271 : Pentecôte
+2272 : Le Crom
+2273 : Sanz
+2274 : I. Faye
+2275 : Montero
+2276 : Paisley
+2277 : Matuidi
+2278 : Lachuer
+2279 : Dallet
+2280 : Nivet
+2281 : I. Bangoura
+2282 : Wéldon
+2283 : Westberg
+2284 : Guillaume
+2285 : Boucansaud
+2286 : Drouin
+2287 : Berkak
+2288 : Amzine
+2289 : Enza Yamissi
+2290 : Danic
+2291 : Ba
+2292 : Gigliotti
+2293 : N'Dour
+2294 : Faivre
+2295 : Obaddi
+2296 : Grondin
+2297 : Chelle
+2298 : Flachez
+2299 : Mater
+2300 : Silvestri
+2301 : Saez
+2302 : Doumeng
+2303 : Bratu
+2304 : Haddad
+2305 : Savidan
+2306 : Dufresne
+2307 : Penneteau
+2308 : Coque
+2309 : Liron
+2310 : Mody Traoré
+2311 : Rippert
+2312 : Kharroubi
+2313 : Paauwe
+2314 : Bezzaz
+2315 : Roudet
+2316 : Bourgeois
+2317 : Heitzmann
+2318 : Pagliuca
+2319 : Adani
+2320 : Nastase
+2321 : Foglio
+2322 : Lukovic
+2323 : Paolo Zanetti
+2324 : Pecchia
+2325 : Giampà
+2326 : Fini
+2327 : Bjelanovic
+2328 : M. Paolucci
+2329 : Boccolini
+2330 : Corallo
+2331 : Cudini
+2332 : Boudianski
+2333 : Guberti
+2334 : Della Morte
+2335 : Perrulli
+2336 : Ivan
+2337 : Rivalta
+2338 : Carrozzieri
+2339 : Adriano
+2340 : Bellini
+2341 : Bernardini
+2342 : Migliaccio
+2343 : Ariatti
+2344 : Tissone
+2345 : Defendi
+2346 : Zampagna
+2347 : Calderoni
+2348 : Loria
+2349 : Capelli
+2350 : Conteh
+2351 : Centi
+2352 : Donati
+2353 : Bombardini
+2354 : Manzoni
+2355 : Ventola
+2356 : Soncin
+2357 : Vieri
+2358 : Chimenti
+2359 : Bizera
+2360 : Canini
+2361 : Agostini
+2362 : Conti
+2363 : Budel
+2364 : Conticchio
+2365 : Mauro Esposito
+2366 : Capone
+2367 : David Suazo
+2368 : Fortin
+2369 : Semedo
+2370 : Pisano
+2371 : Ferri
+2372 : Del Grosso
+2373 : Pani
+2374 : A. D'agostino
+2375 : Cossu
+2376 : Cocco
+2377 : Langella
+2378 : Pantanelli
+2379 : Sottil
+2380 : Cesar
+2381 : Bianco
+2382 : Silvestri
+2383 : Biso
+2384 : Caserta
+2385 : Baiocco
+2386 : Russo
+2387 : Mascara
+2388 : Spinesi
+2389 : Polito
+2390 : Minelli
+2391 : Sabato
+2392 : Edusei
+2393 : Lucenti
+2394 : Colucci
+2395 : Del Core
+2396 : Anastasi
+2397 : Rossini
+2398 : Morimoto
+2399 : Sicignano
+2400 : Mandelli
+2401 : D'Anna
+2402 : Moro
+2403 : Lanna
+2404 : Giunti
+2405 : Brighi
+2406 : Semioli
+2407 : Luciano
+2408 : Cossato
+2409 : Pellissier
+2410 : Squizzi
+2411 : Scurto
+2412 : Mantovani
+2413 : Malago
+2414 : Sammarco
+2415 : Zanchetta
+2416 : Marcolini
+2417 : Cariello
+2418 : Marchesetti
+2419 : Amauri
+2420 : Tiribocchi
+2421 : Rickler
+2422 : Marchese
+2423 : Garzon
+2424 : Antonelli
+2425 : Diego Silva
+2426 : Bruno
+2427 : Balli
+2428 : Raggi
+2429 : Vanigli
+2430 : Lucchini
+2431 : Tosto
+2432 : Davide Moro
+2433 : Ficini
+2434 : Almiron
+2435 : Busce
+2436 : Saudati
+2437 : Pozzi
+2438 : Bassi
+2439 : Pratali
+2440 : Marzoratti
+2441 : Ascoli
+2442 : Buzzegoli
+2443 : Marianini
+2444 : Vannucchi
+2445 : Eder
+2446 : Gasparetto
+2447 : Matteini
+2448 : Frey
+2449 : Di Loreto
+2450 : Dainelli
+2451 : Pasqual
+2452 : Donadel
+2453 : Liverani
+2454 : Santana
+2455 : Pazzini
+2456 : Gamberini
+2457 : Potenza
+2458 : Blasi
+2459 : Pazienza
+2460 : Gobbi
+2461 : Montolivo
+2462 : Do Prado
+2463 : Riganò
+2464 : Reginaldo
+2465 : Lupatelli
+2466 : Avramov
+2467 : Iván Córdoba
+2468 : Samuel
+2469 : Javier Zanetti
+2470 : Dejan Stankovic
+2471 : Toldo
+2472 : Andreolli
+2473 : Maicon
+2474 : Dacourt
+2475 : Maxwell
+2476 : M. González
+2477 : Solari
+2478 : Orlandoni
+2479 : Coco
+2480 : César
+2481 : Siviglia
+2482 : Cribari
+2483 : Zauri
+2484 : Mudingayi
+2485 : Ledesma
+2486 : Mauri
+2487 : Rocchi
+2488 : Ballotta
+2489 : Sereni
+2490 : Stendardo
+2491 : Belleri
+2492 : De Silvestri
+2493 : Firmani
+2494 : Manfredini
+2495 : Mutarelli
+2496 : Bonetto
+2497 : Tare
+2498 : Pandev
+2499 : Simone Inzaghi
+2500 : Grandoni
+2501 : Galante
+2502 : Pavan
+2503 : Passoni
+2504 : Cesar Prates
+2505 : Giallombardo
+2506 : Vidigal
+2507 : Morrone
+2508 : C. Lucarelli
+2509 : Bakayoko
+2510 : Manitta
+2511 : Edoardo Grosso
+2512 : Fanucci
+2513 : Argilli
+2514 : Pasquale
+2515 : Pfertzel
+2516 : Balleri
+2517 : A. Filippini
+2518 : Vigiani
+2519 : Danilevicius
+2520 : Paulinho
+2521 : Storari
+2522 : Cristante
+2523 : Zanchi
+2524 : Parisi
+2525 : Carmine Coppola
+2526 : Sullo
+2527 : Rafael
+2528 : Iliev
+2529 : Floccari
+2530 : Di Napoli
+2531 : Caglioni
+2532 : Olorunleke
+2533 : Tummiolo
+2534 : S. Masiello
+2535 : Alvarez
+2536 : Levecchia
+2537 : De Vesse
+2538 : Nicolas Cordova
+2539 : Ogasawara
+2540 : Bernardo
+2541 : Kaladze
+2542 : Serginho
+2543 : C. Seedorf
+2544 : D. Simic
+2545 : Maldini
+2546 : Costacurta
+2547 : Bonera
+2548 : Favalli
+2549 : Ambrosini
+2550 : Brocchi
+2551 : Gourcuff
+2552 : R. Oliveira
+2553 : Borriello
+2554 : Fiori
+2555 : Coppola
+2556 : Foggia
+2557 : Amoroso
+2558 : Fontana
+2559 : Bovo
+2560 : Pisano
+2561 : Corini
+2562 : Fabio Simplicio
+2563 : Diana
+2564 : Di Michele
+2565 : Caracciolo
+2566 : Sirigu
+2567 : Agliardi
+2568 : Biava
+2569 : Rinaudo
+2570 : Cassani
+2571 : Dellafiore
+2572 : Parravicini
+2573 : Codrea
+2574 : G. Tedesco
+2575 : Guana
+2576 : Brienza
+2577 : Godeas
+2578 : Bucci
+2579 : Cardone
+2580 : Fernando Couto
+2581 : Coly
+2582 : Castellini
+2583 : Bolaño
+2584 : Pisanu
+2585 : Gasbarroni
+2586 : Morfeo
+2587 : Budan
+2588 : De Lucia
+2589 : Rossi
+2590 : Mattiuzzo
+2591 : Contini
+2592 : Ferronetti
+2593 : Dessena
+2594 : Savi
+2595 : Mandorlini
+2596 : Cigarini
+2597 : Ciaramitaro
+2598 : Kutuzov
+2599 : Muslimovic
+2600 : Paponi
+2601 : Pellizzoli
+2602 : Cannarsa
+2603 : De Rosa
+2604 : A. Lucarelli
+2605 : Biondini
+2606 : Mesto
+2607 : Modesto
+2608 : Tedesco
+2609 : Missiroli
+2610 : Amoruso
+2611 : Rolando Bianchi
+2612 : Campagnolo
+2613 : Aronica
+2614 : Ungaro
+2615 : Lanzaro
+2616 : Giosa
+2617 : Castiglia
+2618 : Ricardo Esteves
+2619 : Carrobbio
+2620 : Amerini
+2621 : Ceravolo
+2622 : Doni
+2623 : Mexés
+2624 : Panucci
+2625 : Taddei
+2626 : Mancini
+2627 : Vucinic
+2628 : Curci
+2629 : Ferrari
+2630 : Marsili
+2631 : David Pizarro
+2632 : Ricardo Faty
+2633 : Aquilani
+2634 : Rosi
+2635 : Cassetti
+2636 : Tonetto
+2637 : Montella
+2638 : Okaka
+2639 : Galasso
+2640 : Zotti
+2641 : Virga
+2642 : Castellazzi
+2643 : Falcone
+2644 : Sala
+2645 : Zenoni
+2646 : Accardi
+2647 : Volpi
+2648 : Palombo
+2649 : Bonanni
+2650 : Flachi
+2651 : Bonazzoli
+2652 : Berti
+2653 : Terlizzi
+2654 : Maggio
+2655 : Pieri
+2656 : Parola
+2657 : Soddimo
+2658 : G. Delvecchio
+2659 : Franceschini
+2660 : Mota
+2661 : Bazzani
+2662 : Foti
+2663 : Quagliarella
+2664 : Manninger
+2665 : Gastaldello
+2666 : Portanova
+2667 : Bertotto
+2668 : Falsini
+2669 : Brevi
+2670 : Vergassola
+2671 : Alberto
+2672 : Candela
+2673 : Bogdani
+2674 : Chiesa
+2675 : Pavarini
+2676 : Negro
+2677 : Molinaro
+2678 : Daversa
+2679 : Antonini
+2680 : Locatelli
+2681 : Cozza
+2682 : Serafini
+2683 : Frick
+2684 : Corvia
+2685 : Abbiati
+2686 : Brevi
+2687 : Doudou
+2688 : Comotto
+2689 : Pancaro
+2690 : De Ascentis
+2691 : Lazetic
+2692 : Music
+2693 : Rosina
+2694 : Stellone
+2695 : Taibi
+2696 : Franceschini
+2697 : Melara
+2698 : Orfei
+2699 : Gallo
+2700 : Ardito
+2701 : Balestri
+2702 : Ferrarese
+2703 : Fiore
+2704 : Muzzi
+2705 : Abbruscato
+2706 : De Sousa
+2707 : Alberto Fontana
+2708 : Pagotto
+2709 : Vailatti
+2710 : Oguro
+2711 : De Sanctis
+2712 : Natali
+2713 : Felipe
+2714 : Damiano Zenoni
+2715 : Motta
+2716 : Pinzi
+2717 : Di Natale
+2718 : Paoletti
+2719 : Gotti
+2720 : Coda
+2721 : Andrea Dossena
+2722 : Morosini
+2723 : De Martino
+2724 : G. Siqueira
+2725 : D'Agostino
+2726 : Barreto
+2727 : Schumacher
+2728 : Moro
+2729 : Claudio Vargas
+2730 : Roman Eremenko
+2731 : Gheddafi
+2732 : Postma
+2733 : Martha
+2734 : Saavedra
+2735 : Vreven
+2736 : Loumpoutis
+2737 : Kolk
+2738 : Bodde
+2739 : Delorge
+2740 : Tininho
+2741 : Håkansson
+2742 : Mols
+2743 : Wagenaar
+2744 : Zwinkels
+2745 : Kum
+2746 : El Moussaoui
+2747 : Rijaard
+2748 : Bakkati
+2749 : Riedewald
+2750 : Rankovic
+2751 : Schwiebbe
+2752 : Verhoek
+2753 : Elia
+2754 : Den Ouden
+2755 : Stam
+2756 : Ogararu
+2757 : Emanuelson
+2758 : Roger
+2759 : Rosales
+2760 : Huntelaar
+2761 : Gentenaar
+2762 : Vermeer
+2763 : Lindenbergh
+2764 : Gabri
+2765 : Manucharyan
+2766 : Mitea
+2767 : Krohn Dehli
+2768 : De Mul
+2769 : Vertonghen
+2770 : Opdam
+2771 : Gudjonsson
+2772 : Cziommer
+2773 : Schaars
+2774 : Meerdink
+2775 : Arveladze
+2776 : Dembele
+2777 : Sinouh
+2778 : Bulters
+2779 : Luirink
+2780 : Steinsson
+2781 : De Zeeuw
+2782 : Vormer
+2783 : Mendes Da Silva
+2784 : Martens
+2785 : Luijckx
+2786 : Molhoek
+2787 : Jenner
+2788 : Koevermans
+2789 : Lens
+2790 : Zwarthoed
+2791 : Van Nieuwstadt
+2792 : De Haan
+2793 : Jansen
+2794 : Piqué
+2795 : van Dieren
+2796 : Guijo Velasco
+2797 : Bruins
+2798 : Slory
+2799 : Steur
+2800 : Braber
+2801 : van Dijk
+2802 : Graafland
+2803 : van Nieuwenhui.
+2804 : Bandjar
+2805 : Zijm
+2806 : Buikema
+2807 : Hertog
+2808 : Hofman
+2809 : Rothman
+2810 : Dijkhuizen
+2811 : Voskamp
+2812 : Vlaar
+2813 : Bahia
+2814 : Greene
+2815 : Drenthe
+2816 : De Guzman
+2817 : Lucius
+2818 : Hofs
+2819 : Castelen
+2820 : Lodewijks
+2821 : Ekramy
+2822 : Derijck
+2823 : Schreuder
+2824 : Buijs
+2825 : Pardo
+2826 : De Ceulaer
+2827 : Vincken
+2828 : Boussaboun
+2829 : van Hooijdonk
+2830 : Abubakari
+2831 : Sammuel
+2832 : Roorda
+2833 : Sankoh
+2834 : Kruiswijk
+2835 : Silva
+2836 : Van der Linden
+2837 : Matthijs
+2838 : Lovre
+2839 : Lindgren
+2840 : Levchenko
+2841 : Nevland
+2842 : Salmon
+2843 : Van Loo
+2844 : Svejdik
+2845 : Holla
+2846 : Florén
+2847 : Van de Laak
+2848 : Seedorf
+2849 : Fledderus
+2850 : Cornelisse
+2851 : Bechan
+2852 : Kuqi
+2853 : Luis Suárez
+2854 : Dingsdag
+2855 : Zuiverloon
+2856 : Drost
+2857 : Norregaard
+2858 : Bosvelt
+2859 : Pranjic
+2860 : Ugur Yildirim
+2861 : Nilsson
+2862 : Alves
+2863 : Waterman
+2864 : H.Drost
+2865 : Jakob Poulsen
+2866 : Kissi
+2867 : Türk
+2868 : Prager
+2869 : Hanssen
+2870 : Recoba
+2871 : Will Johnson
+2872 : Tarvajärvi
+2873 : Larsen
+2874 : Friend
+2875 : Wintjens
+2876 : Breuer
+2877 : Bradley
+2878 : Storm
+2879 : Pieckenhagen
+2880 : Reekers
+2881 : Wuytens
+2882 : Daelemans
+2883 : Klavan
+2884 : Maas
+2885 : Quansah
+2886 : Tanghe
+2887 : Hofstede
+2888 : Höcher
+2889 : Hirayama
+2890 : Pasveer
+2891 : Smit
+2892 : Boakye
+2893 : Looms
+2894 : De Vries
+2895 : Bridji
+2896 : Michalke
+2897 : Biseswar
+2898 : Everton
+2899 : Zoetebier
+2900 : Penders
+2901 : Zwaanswijk
+2902 : Elshot
+2903 : Zonneveld
+2904 : Petö
+2905 : Slot
+2906 : Van Gessel
+2907 : Diba
+2908 : Leonardo
+2909 : Tamerus
+2910 : Van Zwam
+2911 : Pietersma
+2912 : Van Engelen
+2913 : Demir
+2914 : De Graaf
+2915 : v. d. Broek
+2916 : Van Bremen
+2917 : Stam
+2918 : Kousemaker
+2919 : Sikora
+2920 : Veenstra
+2921 : Rigters
+2922 : Babos
+2923 : Wisgerhof
+2924 : Olsson
+2925 : Nalbantoglu
+2926 : El-Akchaoui
+2927 : Otten
+2928 : Snoyl
+2929 : Boutahar
+2930 : Niedzielan
+2931 : Denneboom
+2932 : Van Emmerik
+2933 : Pothuizen
+2934 : Bakker
+2935 : Vanaudenaerde
+2936 : Kivuvu
+2937 : Dams
+2938 : Prent
+2939 : Grot
+2940 : Worm
+2941 : Jans
+2942 : Holman
+2943 : Gomes
+2944 : Alex
+2945 : Afellay
+2946 : Kluivert
+2947 : Moens
+2948 : Da Costa
+2949 : Ball
+2950 : Lamey
+2951 : Reiziger
+2952 : De Jong
+2953 : Aissati
+2954 : Nguyen
+2955 : Väyrynen
+2956 : Diego Tardelli
+2957 : Van Dijk
+2958 : Bakens
+2959 : Teixeira
+2960 : Van Diemen
+2961 : Van Haaren
+2962 : Vicelich
+2963 : Fuchs
+2964 : Reuser
+2965 : Garcia
+2966 : Van den Bergh
+2967 : Van de Haar
+2968 : Wevers
+2969 : Donk
+2970 : Keller
+2971 : Van Mosselveld
+2972 : Mulder
+2973 : Van der Velden
+2974 : Berger
+2975 : Janssen
+2976 : Remacle
+2977 : Putter
+2978 : Kujovic
+2979 : Kah
+2980 : Saeijs
+2981 : De Fauw
+2982 : Lachambre
+2983 : Meeuwis
+2984 : Agustien
+2985 : Bodor
+2986 : Vandamme
+2987 : Cissé
+2988 : Oper
+2989 : Bram Castro
+2990 : Voigt
+2991 : Pompelberg
+2992 : Rudge
+2993 : Leemans
+2994 : Senden
+2995 : Bejas
+2996 : Bouchiba
+2997 : van Dessel
+2998 : De Jong
+2999 : Sonko
+3000 : Van Tornhout
+3001 : Cristiano
+3002 : Ponk
+3003 : Olfers
+3004 : Schenkel
+3005 : De Roover
+3006 : Polak
+3007 : Obodai
+3008 : Medunjanin
+3009 : Oost
+3010 : D. Van Dijk
+3011 : Anastasiou
+3012 : Kerklaan
+3013 : Gudde
+3014 : Moreno Freire
+3015 : Bruma
+3016 : van Bueren
+3017 : Vlug
+3018 : Rose
+3019 : Bouaouzan
+3020 : Emnes
+3021 : Cvetkov
+3022 : Boschker
+3023 : Niemeyer
+3024 : Zomer
+3025 : Wielaert
+3026 : Heubach
+3027 : Sibum
+3028 : Bakircioglu
+3029 : Brama
+3030 : Touma
+3031 : Gakhokidze
+3032 : N'kufo
+3033 : Paauwe
+3034 : Schuurman
+3035 : Wellenberg
+3036 : Ouédraogo
+3037 : Vidarsson
+3038 : El Ahmadi
+3039 : Gerk
+3040 : Bakkal
+3041 : Kleizen
+3042 : Shoukov
+3043 : Gerritsen
+3044 : Afonso
+3045 : Terol
+3046 : Keller
+3047 : Schut
+3048 : Cornelisse
+3049 : Braafheid
+3050 : De Jong
+3051 : Van Dijk
+3052 : Tiendalli
+3053 : Van der Gun
+3054 : Nelisse
+3055 : Grandel
+3056 : Vorm
+3057 : Broerse
+3058 : Buuren
+3059 : Shew-Atjon
+3060 : Somers
+3061 : Kruys
+3062 : Douglas
+3063 : Maachi
+3064 : Rossini
+3065 : Fortuné
+3066 : Wapenaar
+3067 : Knol
+3068 : Sansoni
+3069 : Blondelle
+3070 : Van Der Schaaf
+3071 : Janssen
+3072 : Hersi
+3073 : Due
+3074 : Junker
+3075 : Lazovic
+3076 : Velthuizen
+3077 : Sprockel
+3078 : Jansen
+3079 : Verhaegh
+3080 : Suart
+3081 : Fränkel
+3082 : Yakubu
+3083 : Esajas
+3084 : Kaya
+3085 : Knopper
+3086 : Rojer
+3087 : Benson
+3088 : Van Driel
+3089 : De Meersman
+3090 : Prijor
+3091 : Meulens
+3092 : Peersman
+3093 : Kargbo
+3094 : Bælum
+3095 : Janse
+3096 : Valencia
+3097 : Messoudi
+3098 : Assou-Ekotto
+3099 : Imschoot
+3100 : Keenan
+3101 : El Hamdaoui
+3102 : Redan
+3103 : Zois
+3104 : Sengier
+3105 : Swinkels
+3106 : Van der Struijk
+3107 : Wau
+3108 : Holman
+3109 : Nieuwendaal
+3110 : Van Lieshout
+3111 : Bobson
+3112 : Hadouir
+3113 : Wilmet
+3114 : Aranzubia
+3115 : Luis Prieto
+3116 : Ustaritz
+3117 : Iraola
+3118 : Amorebieta
+3119 : Gurpegi
+3120 : Pablo Orbaiz
+3121 : Etxeberria
+3122 : Yeste
+3123 : Dañobeitia
+3124 : Llorente
+3125 : Lafuente
+3126 : Murillo
+3127 : Sarriegi
+3128 : Expósito
+3129 : Tiko
+3130 : Gabilondo
+3131 : Aduriz
+3132 : Urzaiz
+3133 : Víctor Valdés
+3134 : Edmilson
+3135 : Jorquera
+3136 : Ruben
+3137 : Oleguer
+3138 : Sylvinho
+3139 : Belletti
+3140 : Motta
+3141 : Giuly
+3142 : Gudjohnsen
+3143 : Ezquerro
+3144 : Peña
+3145 : Jordi Gómez
+3146 : Pitu
+3147 : Andrea Orlandi
+3148 : Paco Montañés
+3149 : Dos Santos
+3150 : Riera
+3151 : Doblas
+3152 : Rivas
+3153 : Melli
+3154 : Romero
+3155 : Marcos Assunção
+3156 : Edu
+3157 : Rafael Sobis
+3158 : Robert
+3159 : Contreras
+3160 : Lembo
+3161 : Nano
+3162 : Fernando Vega
+3163 : Arzu
+3164 : Miguel Ángel
+3165 : Rivera
+3166 : Damia
+3167 : Fernando
+3168 : Capi
+3169 : Dani
+3170 : Maldonado
+3171 : Xisco
+3172 : Pinto
+3173 : Lequi
+3174 : George Lucas
+3175 : Ángel
+3176 : Iriney
+3177 : Borja Oubiña
+3178 : Gustavo Lopez
+3179 : Nene
+3180 : Canobbio
+3181 : Baiano
+3182 : Esteban
+3183 : Marcos Bermúdez
+3184 : Yago
+3185 : Placente
+3186 : Antonio Núñez
+3187 : Jorge
+3188 : Jonathan
+3189 : Jesús Perera
+3190 : De Ridder
+3191 : Guayre
+3192 : Javi Guerrero
+3193 : Aouate
+3194 : Juanma
+3195 : Andrade
+3196 : Manuel Pablo
+3197 : Capdevila
+3198 : Sergio Gonzalez
+3199 : Duscher
+3200 : Juan Rodríguez
+3201 : Riki
+3202 : Bodipo
+3203 : Munúa
+3204 : A. Barragan
+3205 : Rodri
+3206 : Lopo
+3207 : Arbeloa
+3208 : De Guzman
+3209 : Joan Verdú
+3210 : Valeron
+3211 : Taborda
+3212 : Arizmendi
+3213 : Cristian
+3214 : Alcántara
+3215 : Antonio Tomás
+3216 : Jesus Muñoz
+3217 : Gallardo
+3218 : Diego Tristán
+3219 : Moisés
+3220 : Jarque
+3221 : Armando Sá
+3222 : David García
+3223 : Fredson Pereira
+3224 : Eduardo Costa
+3225 : Zabaleta
+3226 : De La Peña
+3227 : Luis García
+3228 : Tamudo
+3229 : Iraizoz
+3230 : Biel
+3231 : Lacruz
+3232 : Sergio Sánchez
+3233 : Velasco
+3234 : Ito
+3235 : Corominas
+3236 : Moha
+3237 : Riera
+3238 : Rufete
+3239 : Pandiani
+3240 : Jonathan
+3241 : Belenguer
+3242 : Alexis
+3243 : Paredes
+3244 : Casquero
+3245 : Celestini
+3246 : Mario Cotelo
+3247 : Redondo
+3248 : Güiza
+3249 : Jaja
+3250 : Luis García C.
+3251 : Tena
+3252 : Pulido
+3253 : Cortés
+3254 : Alberto Aguilar
+3255 : Nacho
+3256 : Sousa
+3257 : Vivar Dorado
+3258 : Paunovic
+3259 : Pachón
+3260 : Manu Del Moral
+3261 : Bizzarri
+3262 : Matellán
+3263 : Ruz
+3264 : Mingo
+3265 : Generelo
+3266 : Morales
+3267 : Campano
+3268 : Juan
+3269 : Portillo
+3270 : Makukula
+3271 : Álvaro
+3272 : Rubén Pérez
+3273 : Llera
+3274 : David García
+3275 : Marco
+3276 : Óscar López
+3277 : Abel Buades
+3278 : Serrano
+3279 : David Cuéllar
+3280 : Calros Merino
+3281 : Ismael
+3282 : Pinilla
+3283 : López Vallejo
+3284 : César Arzo
+3285 : Mario
+3286 : Iago Bouzón
+3287 : Dani Bautista
+3288 : Juvenal
+3289 : Barber
+3290 : Cheli
+3291 : Aitor
+3292 : Rosu
+3293 : Pablo
+3294 : José Ramón
+3295 : Ramón
+3296 : Merino
+3297 : Edu Moyà
+3298 : Póli
+3299 : Viqueira
+3300 : Santi
+3301 : Uche
+3302 : Calle
+3303 : Cavallero
+3304 : Dehu
+3305 : Álvaro
+3306 : Ze Maria
+3307 : Tommasi
+3308 : Berson
+3309 : Ettien
+3310 : Robert
+3311 : Mustapha
+3312 : Reggi
+3313 : Aizpurua
+3314 : Alexis
+3315 : César Martín
+3316 : Descarga
+3317 : Rubiales
+3318 : Nagore
+3319 : Diego Camacho
+3320 : S. N'Diaye
+3321 : Courtois
+3322 : Kapo
+3323 : Carmelo
+3324 : Juanma
+3325 : Manchev
+3326 : Luccin
+3327 : Mista
+3328 : Roberto
+3329 : Falcón
+3330 : Galán
+3331 : Cuellar
+3332 : Zé Castro
+3333 : Juan Valera
+3334 : Gabi
+3335 : Jurado
+3336 : Galletti
+3337 : Agüero
+3338 : Sancho
+3339 : Mario Suárez
+3340 : Kezman
+3341 : Raúl Bravo
+3342 : M. Diarra
+3343 : Cassano
+3344 : Diego López
+3345 : Pavon
+3346 : Alvaro Mejia
+3347 : Iván Helguera
+3348 : De La Red
+3349 : Miñambres
+3350 : Guti
+3351 : Prats
+3352 : Ballesteros
+3353 : Nunes
+3354 : Varela
+3355 : F. Navarro
+3356 : Doni
+3357 : Jonás Gutiérrez
+3358 : Arango
+3359 : Maxi Lopez
+3360 : Pisculichi
+3361 : Moya
+3362 : Gerardo
+3363 : Ramis
+3364 : Héctor
+3365 : Dorado
+3366 : Pereyra
+3367 : Tuni
+3368 : Jordi
+3369 : Ibagaza
+3370 : Víctor
+3371 : Ricardo Lopez
+3372 : Cuéllar
+3373 : Josetxo
+3374 : Javier Flaño
+3375 : Corrales
+3376 : Raúl García
+3377 : Puñal
+3378 : David López
+3379 : Delporte
+3380 : Milosevic
+3381 : Penedo
+3382 : Elía
+3383 : Cruchaga
+3384 : Flaño
+3385 : Izquierdo
+3386 : Juanlu
+3387 : Font
+3388 : Iñaki Muñoz
+3389 : Valdo
+3390 : Soldado
+3391 : Romeo
+3392 : Calatayud
+3393 : Oriol
+3394 : Pablo Alfaro
+3395 : Pinillos
+3396 : Luis Fernandez
+3397 : Colsa
+3398 : Matabuena
+3399 : Munitis
+3400 : Momo
+3401 : David Aganzo
+3402 : Rubén Castro
+3403 : Chavi Pascual
+3404 : Garay
+3405 : Rubén
+3406 : Regragui
+3407 : Neru
+3408 : C. Álvarez
+3409 : Mora
+3410 : Rubén García
+3411 : Balboa
+3412 : Felipe Melo
+3413 : Óscar Serrano
+3414 : Juanjo
+3415 : Toño
+3416 : Vitolo
+3417 : C. Portilla
+3418 : F. Marqués
+3419 : Raúl Martín
+3420 : Riesgo
+3421 : Jauregi
+3422 : Juanito
+3423 : López Rekarte
+3424 : Jabier Garrido
+3425 : Mikel Alonso
+3426 : Aranburu
+3427 : Xavi Prieto
+3428 : Fábio Felício
+3429 : Gari Uranga
+3430 : Ansotegui
+3431 : Labaka
+3432 : Dani Cifuentes
+3433 : Garitano
+3434 : Diego Rivas
+3435 : Novo
+3436 : Stevanovic
+3437 : Rossato
+3438 : Gerardo García
+3439 : Kovacevic
+3440 : Díaz de Cerio
+3441 : A. Palop
+3442 : Javi Navarro
+3443 : Escudé
+3444 : Adriano
+3445 : Renato
+3446 : Maresca
+3447 : Daniel Alves
+3448 : Jesús Navas
+3449 : Chevanton
+3450 : Luís Fabiano
+3451 : Cobeño
+3452 : Aitor Ocio
+3453 : Pablo
+3454 : David
+3455 : Hinkel
+3456 : Martí
+3457 : Jesúli
+3458 : Duda
+3459 : Fernando Sales
+3460 : Kepa
+3461 : Kanoute
+3462 : Puerta
+3463 : Raúl Albiol
+3464 : Del Horno
+3465 : Baraja
+3466 : Silva
+3467 : Tavano
+3468 : Butelle
+3469 : D. Navarro
+3470 : Curro Torres
+3471 : Moretti
+3472 : Edu
+3473 : Regueiro
+3474 : Gavilán
+3475 : Vicente
+3476 : Angulo
+3477 : Morientes
+3478 : Mora
+3479 : Cerra
+3480 : Jorge López
+3481 : G. Rodríguez
+3482 : Quique Álvarez
+3483 : Javi Venta
+3484 : Arruabarrena
+3485 : Cani
+3486 : Pirès
+3487 : José Marí
+3488 : Barbosa
+3489 : Juan Carlos
+3490 : Peña
+3491 : Josemi
+3492 : José Enrique
+3493 : Tacchinardi
+3494 : Josico
+3495 : Marcos
+3496 : David Fuster
+3497 : Nihat
+3498 : Jonathan
+3499 : César Sánchez
+3500 : Sergio
+3501 : Ponzio
+3502 : Juanfran
+3503 : Zapater
+3504 : Celades
+3505 : Óscar
+3506 : D'alessandro
+3507 : Ewerthon
+3508 : D. Milito
+3509 : Miguel
+3510 : César Jiménez
+3511 : Pique
+3512 : Chus Herrero
+3513 : Cuartero
+3514 : Aranzabal
+3515 : Movilla
+3516 : Lafita
+3517 : Sergio García
+3518 : Pruzo
+3519 : Descharte
+3520 : Hankerheine
+3521 : Birzo
+3522 : Lezood
+3523 : Ziltan
+3524 : Scoraaton
+3525 : Vun Standelse
+3526 : Ormoi
+3527 : Therdoux
+3528 : Detots
+3529 : Laimal
+3530 : Ami Hasain
+3531 : Boutarau
+3532 : Feurez
+3533 : Aredo
+3534 : Siril
+3535 : Marmgans
+3536 : Vanhalmen
+3537 : Clozents
+3538 : Guzbevninegoic
+3539 : Weinante
+3540 : Dorten
+3541 : Venbashede
+3542 : Kmkovski
+3543 : De Colma
+3544 : Varmooton
+3545 : Romuluts
+3546 : Buyontos
+3547 : Emselzone
+3548 : Yuku Makongo
+3549 : Iminaku
+3550 : Saint Hiboe
+3551 : Cherga
+3552 : Leynoord
+3553 : Vandenoir
+3554 : Dmaaton
+3555 : Mourdaroi
+3556 : Bunnatek
+3557 : Lumras
+3558 : Reska
+3559 : Kamoc
+3560 : Sidoruk
+3561 : Leronsilgua
+3562 : Matussovidh
+3563 : Jon
+3564 : Gzoal
+3565 : Zlten
+3566 : Dobuipoo
+3567 : Hormo
+3568 : Polcas
+3569 : M. Hazets
+3570 : Heudam
+3571 : Simo
+3572 : Ligra Dolek
+3573 : Komtan
+3574 : Sultekka
+3575 : Jurdock
+3576 : Kolima
+3577 : Silberbauer
+3578 : Bernburg
+3579 : Gall
+3580 : Villadsen
+3581 : Fearrington
+3582 : Thomassen
+3583 : Hutchinson
+3584 : Nikolaj Hansen
+3585 : Wendt
+3586 : Kvist
+3587 : Brandrup
+3588 : Bergvold
+3589 : Bertolt
+3590 : Berglund
+3591 : Rensing
+3592 : Ismael
+3593 : Lahm
+3594 : Demichelis
+3595 : Deisler
+3596 : Schweinsteiger
+3597 : Karimi
+3598 : Makaay
+3599 : Dreher
+3600 : Ottl
+3601 : Fürstner
+3602 : Görlitz
+3603 : Salihamidzic
+3604 : Scholl
+3605 : Podolski
+3606 : Lell
+3607 : Kostoulas
+3608 : Domi
+3609 : Stoltidis
+3610 : Rivaldo
+3611 : Okkas
+3612 : Castillo
+3613 : Lemmens
+3614 : Ouaddou
+3615 : Pantos
+3616 : Bulut
+3617 : Georgatos
+3618 : Milos Maric
+3619 : H. Babangida
+3620 : Dani García
+3621 : Konstantinou
+3622 : Giannou
+3623 : Panagopoulos
+3624 : Patsatzoglou
+3625 : Taralidis
+3626 : Né
+3627 : Hovhannisyan
+3628 : Fakinos
+3629 : Pappas
+3630 : Glumenic
+3631 : Argaton
+3632 : Dynes
+3633 : Covito
+3634 : Bistan
+3635 : Gomanes
+3636 : Rongua
+3637 : Erqui
+3638 : Toridas
+3639 : Konotstos
+3640 : Almonic
+3641 : Rictora
+3642 : Nick Morton
+3643 : Terolinis
+3644 : Tzurtas
+3645 : Leygualou
+3646 : De Luna Frrelon
+3647 : Harlara
+3648 : Samnalkeran
+3649 : R. Kovac
+3650 : Zébina
+3651 : Chiellini
+3652 : C. Zanetti
+3653 : Giannichedda
+3654 : Mirante
+3655 : Legrottaglie
+3656 : Tudor
+3657 : Piccolo
+3658 : Balzaretti
+3659 : Birindelli
+3660 : Paro
+3661 : Marchionni
+3662 : Palladino
+3663 : Sculli
+3664 : Masiello
+3665 : Bartolucci
+3666 : Chiumiento
+3667 : Guzman
+3668 : Volpato
+3669 : Hirschfeld
+3670 : Kvarme
+3671 : Riseth
+3672 : Basma
+3673 : Dorsin
+3674 : R. Strand
+3675 : Skjelbred
+3676 : Storflor
+3677 : Hansen
+3678 : Koppinen
+3679 : Nordvik
+3680 : Stensaas
+3681 : Tettey
+3682 : Berg
+3683 : Hyka
+3684 : Jamtfall
+3685 : Yssouf Kone
+3686 : Moretto
+3687 : Anderson Cléber
+3688 : Nélson
+3689 : Léo
+3690 : Rui Costa
+3691 : Miccoli
+3692 : Moreira
+3693 : Alcides Eduardo
+3694 : Ricardo Rocha
+3695 : Beto
+3696 : Marco Ferreira
+3697 : Paulo Jorge
+3698 : Manu
+3699 : Nuno Assis
+3700 : Marcel
+3701 : Tiago Gomes
+3702 : Miguelito
+3703 : Diego
+3704 : João Coimbra
+3705 : Vítor Baía
+3706 : Bosingwa
+3707 : Pepe
+3708 : Pedro Emanuel
+3709 : Paulo Assunçao
+3710 : Raúl Meireles
+3711 : Anderson
+3712 : Quaresma
+3713 : Tarik
+3714 : Alan
+3715 : Helton
+3716 : Bruno Alves
+3717 : Ibson
+3718 : Jorginho
+3719 : Diogo Valente
+3720 : Vieirinha
+3721 : Adriano
+3722 : Lisandro Lopez
+3723 : Sokota
+3724 : Paulo Ribeiro
+3725 : João Paulo
+3726 : Ezequias
+3727 : Bruno Moraes
+3728 : Tonel
+3729 : Anderson Polga
+3730 : Abel
+3731 : Tello
+3732 : Custódio
+3733 : João Moutinho
+3734 : João Alves
+3735 : Romagnoli
+3736 : Deivid
+3737 : Liedson
+3738 : Tiago
+3739 : Rui Patrício
+3740 : Miguel Veloso
+3741 : Miguel Garcia
+3742 : Ronny
+3743 : Farnerud
+3744 : Carlos Martins
+3745 : Nani
+3746 : Bueno
+3747 : Djaló
+3748 : McManus
+3749 : Telfer
+3750 : Wilson
+3751 : Lennon
+3752 : Nakamura
+3753 : Kennedy
+3754 : Balde
+3755 : Lawson
+3756 : Thompson
+3757 : Sno
+3758 : Pearson
+3759 : Jarosík
+3760 : McGeady
+3761 : Beattie
+3762 : Varga
+3763 : Virgo
+3764 : Mohammed Camara
+3765 : Wallace
+3766 : McGregor
+3767 : J. Rodriguez
+3768 : Hutton
+3769 : Steven Smith
+3770 : Hemdani
+3771 : Clement
+3772 : Prso
+3773 : Klos
+3774 : Letizi
+3775 : Ponroy
+3776 : Bardsley
+3777 : G. Rae
+3778 : Adam
+3779 : Burke
+3780 : Makhtar N'Diaye
+3781 : Stanger
+3782 : Nacho Novo
+3783 : Pierre Fanfan
+3784 : Bernard
+3785 : Malcolm
+3786 : Ricksen
+3787 : Tourray
+3788 : Johannesson
+3789 : Concha
+3790 : Stoltz
+3791 : Barsom
+3792 : Arneng
+3793 : Magro
+3794 : Hysén
+3795 : Kusi Asare
+3796 : Wahlström
+3797 : Storm
+3798 : Ottesen
+3799 : Rasck
+3800 : Boskailo
+3801 : Bergtoft
+3802 : Árnason
+3803 : Batan
+3804 : Davids
+3805 : Tiago Quirino
+3806 : Enrico Cardoso
+3807 : Rumire
+3808 : Gormen Nan
+3809 : Malaris Stand
+3810 : Imgham
+3811 : Farthayron
+3812 : Yilkan
+3813 : Mardenzaro
+3814 : Guanolenn
+3815 : Marmea
+3816 : Kuletomlu
+3817 : Muat Zakim
+3818 : Dosanu
+3819 : Kustetori
+3820 : Merdokan
+3821 : Merto Segal
+3822 : An Tarbolan
+3823 : Karcayk
+3824 : Giretsu
+3825 : Kletelson
+3826 : Kean Orm
+3827 : Boigo
+3828 : Ridondinho
+3829 : Eleban
+3830 : Jin Aillen
+3831 : Orades Tuci
+3832 : Man Altonio
+3833 : Anekks
+3834 : Serahi
+3835 : Kulatorte
+3836 : Luicano
+3837 : Bans
+3838 : Kenau
+3839 : Argen
+3840 : Boycun
+3841 : Galyoy
+3842 : Zaer Byorcin
+3843 : Mehsatin
+3844 : Zercan
+3845 : Mondragon
+3846 : Cihan H.
+3847 : Orhan Ak
+3848 : Volkan Arslan
+3849 : Sabri
+3850 : Hasan Sas
+3851 : Ümit Karan
+3852 : Aykut Ercetin
+3853 : Yalçin Ayhan
+3854 : Ugur Uçar
+3855 : Ergün Penbe
+3856 : Mehmet Güven
+3857 : Mulayim Erdem
+3858 : Ayhan Akman
+3859 : Aydin Yilmaz
+3860 : Cafercan Aksu
+3861 : Hakan Sükür
+3862 : Hasan Kabze
+3863 : Fevzi Elmas
+3864 : Emre Asik
+3865 : Emrah Umut
+3866 : Ferhat Öztorun
+3867 : Zafer Sakar
+3868 : Inamoto
+3869 : Arda Turan
+3870 : Ozgurcan Ozcan
+3871 : Fedorov
+3872 : Eschenko
+3873 : El Kaddouri
+3874 : Belkevich
+3875 : Kleber
+3876 : Lutsenko
+3877 : Rodolfo
+3878 : Rodrigo
+3879 : Mikhalik
+3880 : Diogo Rincón
+3881 : Chernat
+3882 : Shatskikh
+3883 : Martsvaladze
+3884 : Reva
+3885 : Sablic
+3886 : Irimia
+3887 : Peev
+3888 : Dedechko
+3889 : Aliyev
+3890 : Sitbanalore
+3891 : Dun Delaz
+3892 : Ibata
+3893 : Curnoreina
+3894 : Pato
+3895 : Ballmaira
+3896 : Cardarson
+3897 : Paneumo
+3898 : Milnari
+3899 : Margena
+3900 : Molse
+3901 : Casro
+3902 : Lettuna
+3903 : Malrena
+3904 : Smeyotto
+3905 : Delmato
+3906 : Lakissa
+3907 : Tuchhio
+3908 : Henle
+3909 : Faroni
+3910 : Maquere
+3911 : Marin Sola
+3912 : Zaporto
+3913 : Gayaro
+3914 : Fusian
+3915 : Rajika Rudea
+3916 : Carides
+3917 : Tologonti
+3918 : Luventaz
+3919 : Dorindez
+3920 : Antarez
+3921 : Leimas
+3922 : Hirmailla
+3923 : Sanbaek
+3924 : Anaranda
+3925 : Purquez
+3926 : Ojquera
+3927 : Fartona
+3928 : Jarti
+3929 : Docran
+3930 : Toyllo
+3931 : Al Firrel
+3932 : Alneranes
+3933 : Avorte
+3934 : Rojeio
+3935 : Ekicalros
+3936 : Al Desorz
+3937 : Ramao
+3938 : Jetue
+3939 : Jimilar
+3940 : Demilo
+3941 : Amoiniro
+3942 : Rogoilo
+3943 : Bolro
+3944 : Buenna
+3945 : Fabex
+3946 : Allen Singa
+3947 : Deranton
+3948 : Raimojho
+3949 : Ridolchan
+3950 : Sosa
+3951 : Leganton
+3952 : Al Denas
+3953 : Limto
+3954 : Como
+3955 : Ranow
+3956 : Sariw
+3957 : Virota
+3958 : Nzom Gole
+3959 : Sirojuntle
+3960 : Heycory
+3961 : Romaldinho
+3962 : Kondelenan
+3963 : Ciurmira
+3964 : Agata
+3965 : Rodiguez
+3966 : Houtmael
+3967 : De Kaam
+3968 : Kmou
+3969 : Azara
+3970 : Razetow
+3971 : Boyano
+3972 : Sarto
+3973 : Dogue
+3974 : Otam
+3975 : R. Acuna
+3976 : Metelger
+3977 : Van Heert
+3978 : Chigrat
+3979 : Sutto
+3980 : Cejumi
+3981 : Pjinatnigh
+3982 : Boanerm
+3983 : Cinu Santiku
+3984 : Marsatto
+3985 : Iujimano
+3986 : Alnenda
+3987 : Jaromton
+3988 : Footyn
+3989 : Rane
+3990 : Jig
+3991 : Nirimorf
+3992 : Ita
+3993 : Pas Chiton
+3994 : Fillco
+3995 : Lanalkiss
+3996 : Legus
+3997 : Bag
+3998 : Sazi
+3999 : Aunugi
+4000 : Player1
+4001 : Player2
+4002 : Player3
+4003 : Player4
+4004 : Player5
+4005 : Player6
+4006 : Player7
+4007 : Player8
+4008 : Player9
+4009 : Player10
+4010 : Player11
+4011 : Player12
+4012 : Player13
+4013 : Player14
+4014 : Player15
+4015 : Player16
+4016 : Player17
+4017 : Player18
+4018 : Player19
+4019 : Player20
+4020 : Player21
+4021 : Player22
+4022 : Player23
+4023 : Player24
+4024 : Player25
+4025 : Player26
+4026 : Player27
+4027 : Player28
+4028 : Player29
+4029 : Player30
+4030 : Player31
+4031 : Player32
+4032 : Player33
+4033 : Player34
+4034 : Player35
+4035 : Player36
+4036 : Player37
+4037 : Player38
+4038 : Player39
+4039 : Player40
+4040 : Player41
+4041 : Player42
+4042 : Player43
+4043 : Player44
+4044 : Player45
+4045 : Player46
+4046 : Player47
+4047 : Player48
+4048 : Player49
+4049 : Player50
+4050 : Player51
+4051 : Player52
+4052 : Player53
+4053 : Player54
+4054 : Player55
+4055 : Player56
+4056 : Player57
+4057 : Player58
+4058 : Player59
+4059 : Player60
+4060 : Player61
+4061 : Player62
+4062 : Player63
+4063 : Player64
+4064 : Player65
+4065 : Player66
+4066 : Player67
+4067 : Player68
+4068 : Player69
+4069 : Player70
+4070 : Player71
+4071 : Player72
+4072 : Player73
+4073 : Player74
+4074 : Player75
+4075 : Player76
+4076 : Player77
+4077 : Player78
+4078 : Player79
+4079 : Player80
+4080 : Player81
+4081 : Player82
+4082 : Player83
+4083 : Player84
+4084 : Player85
+4085 : Player86
+4086 : Player87
+4087 : Player88
+4088 : Player89
+4089 : Player90
+4090 : Player91
+4091 : Player92
+4092 : Player93
+4093 : Player94
+4094 : Player95
+4095 : Player96
+4096 : Player97
+4097 : Player98
+4098 : Player99
+4099 : Player100
+4100 : Player101
+4101 : Player102
+4102 : Player103
+4103 : Player104
+4104 : Player105
+4105 : Player106
+4106 : Player107
+4107 : Player108
+4108 : Player109
+4109 : Player110
+4110 : Player111
+4111 : Player112
+4112 : Player113
+4113 : Player114
+4114 : Player115
+4115 : Player116
+4116 : Player117
+4117 : Player118
+4118 : Player119
+4119 : Player120
+4120 : Player121
+4121 : Player122
+4122 : Player123
+4123 : Player124
+4124 : Player125
+4125 : Player126
+4126 : Player127
+4127 : Player128
+4128 : Player129
+4129 : Player130
+4130 : Player131
+4131 : Player132
+4132 : Player133
+4133 : Player134
+4134 : Player135
+4135 : Player136
+4136 : Player137
+4137 : Player138
+4138 : Player139
+4139 : Player140
+4140 : Player141
+4141 : Player142
+4142 : Player143
+4143 : Player144
+4144 : Player145
+4145 : Player146
+4146 : Player147
+4147 : Player148
+4148 : Player149
+4149 : Player150
+4150 : Player151
+4151 : Player152
+4152 : Player153
+4153 : Player154
+4154 : Player155
+4155 : Player156
+4156 : Player157
+4157 : Player158
+4158 : Player159
+4159 : Player160
+4160 : Player161
+4161 : Player162
+4162 : Player163
+4163 : Player164
+4164 : Player165
+4165 : Player166
+4166 : Player167
+4167 : Player168
+4168 : Player169
+4169 : Player170
+4170 : Player171
+4171 : Player172
+4172 : Player173
+4173 : Player174
+4174 : Player175
+4175 : Player176
+4176 : Player177
+4177 : Player178
+4178 : Player179
+4179 : Player180
+4180 : Player181
+4181 : Player182
+4182 : Player183
+4183 : Player184
+4184 : Player185
+4185 : Player186
+4186 : Player187
+4187 : Player188
+4188 : Player189
+4189 : Player190
+4190 : Player191
+4191 : Player192
+4192 : Player193
+4193 : Player194
+4194 : Player195
+4195 : Player196
+4196 : Player197
+4197 : Player198
+4198 : Player199
+4199 : Player200
+4200 : Player201
+4201 : Player202
+4202 : Player203
+4203 : Player204
+4204 : Player205
+4205 : Player206
+4206 : Player207
+4207 : Player208
+4208 : Player209
+4209 : Player210
+4210 : Player211
+4211 : Player212
+4212 : Player213
+4213 : Player214
+4214 : Player215
+4215 : Player216
+4216 : Player217
+4217 : Player218
+4218 : Player219
+4219 : Player220
+4220 : Player221
+4221 : Player222
+4222 : Player223
+4223 : Player224
+4224 : Player225
+4225 : Player226
+4226 : Player227
+4227 : Player228
+4228 : Player229
+4229 : Player230
+4230 : Player231
+4231 : Player232
+4232 : Player233
+4233 : Player234
+4234 : Player235
+4235 : Player236
+4236 : Player237
+4237 : Player238
+4238 : Player239
+4239 : Player240
+4240 : Player241
+4241 : Player242
+4242 : Player243
+4243 : Player244
+4244 : Player245
+4245 : Player246
+4246 : Player247
+4247 : Player248
+4248 : Player249
+4249 : Player250
+4250 : Player251
+4251 : Player252
+4252 : Player253
+4253 : Player254
+4254 : Player255
+4255 : Player256
+4256 : Player257
+4257 : Player258
+4258 : Player259
+4259 : Player260
+4260 : Player261
+4261 : Player262
+4262 : Player263
+4263 : Player264
+4264 : Player265
+4265 : Player266
+4266 : Player267
+4267 : Player268
+4268 : Player269
+4269 : Player270
+4270 : Player271
+4271 : Player272
+4272 : Player273
+4273 : Player274
+4274 : Player275
+4275 : Player276
+4276 : Player277
+4277 : Player278
+4278 : Player279
+4279 : Player280
+4280 : Player281
+4281 : Player282
+4282 : Player283
+4283 : Player284
+4284 : Player285
+4285 : Player286
+4286 : Player287
+4287 : Player288
+4288 : Player289
+4289 : Player290
+4290 : Player291
+4291 : Player292
+4292 : Player293
+4293 : Player294
+4294 : Player295
+4295 : Player296
+4296 : Player297
+4297 : Player298
+4298 : Player299
+4299 : Player300
+4300 : Player301
+4301 : Player302
+4302 : Player303
+4303 : Player304
+4304 : Player305
+4305 : Player306
+4306 : Player307
+4307 : Player308
+4308 : Player309
+4309 : Player310
+4310 : Player311
+4311 : Player312
+4312 : Player313
+4313 : Player314
+4314 : Player315
+4315 : Player316
+4316 : Player317
+4317 : Player318
+4318 : Player319
+4319 : Player320
+4320 : Player321
+4321 : Player322
+4322 : Player323
+4323 : Player324
+4324 : Player325
+4325 : Player326
+4326 : Player327
+4327 : Player328
+4328 : Player329
+4329 : Player330
+4330 : Player331
+4331 : Player332
+4332 : Player333
+4333 : Player334
+4334 : Player335
+4335 : Player336
+4336 : Player337
+4337 : Player338
+4338 : Player339
+4339 : Player340
+4340 : Player341
+4341 : Player342
+4342 : Player343
+4343 : Player344
+4344 : Player345
+4345 : Player346
+4346 : Player347
+4347 : Player348
+4348 : Player349
+4349 : Player350
+4350 : Player351
+4351 : Player352
+4352 : Player353
+4353 : Player354
+4354 : Player355
+4355 : Player356
+4356 : Player357
+4357 : Player358
+4358 : Player359
+4359 : Player360
+4360 : Player361
+4361 : Player362
+4362 : Player363
+4363 : Player364
+4364 : Player365
+4365 : Player366
+4366 : Player367
+4367 : Player368
+4368 : Player369
+4369 : Player370
+4370 : Player371
+4371 : Player372
+4372 : Player373
+4373 : Player374
+4374 : Player375
+4375 : Player376
+4376 : Player377
+4377 : Player378
+4378 : Player379
+4379 : Player380
+4380 : Player381
+4381 : Player382
+4382 : Player383
+4383 : Player384
+4384 : Player385
+4385 : Player386
+4386 : Player387
+4387 : Player388
+4388 : Player389
+4389 : Player390
+4390 : Player391
+4391 : Player392
+4392 : Player393
+4393 : Player394
+4394 : Player395
+4395 : Player396
+4396 : Player397
+4397 : Player398
+4398 : Player399
+4399 : Player400
+4400 : Player401
+4401 : Player402
+4402 : Player403
+4403 : Player404
+4404 : Player405
+4405 : Player406
+4406 : Player407
+4407 : Player408
+4408 : Player409
+4409 : Player410
+4410 : Player411
+4411 : Player412
+4412 : Player413
+4413 : Player414
+4414 : Ivarov
+4415 : Valeny
+4416 : Jaric
+4417 : Stremer
+4418 : Dodo
+4419 : Iouga
+4420 : Espimas
+4421 : Ximelez
+4422 : Minanda
+4423 : Ordaz
+4424 : Castolo
+4425 : Lothar
+4426 : Zamenhof
+4427 : Ceciu
+4428 : Libermann
+4429 : Ruskin
+4430 : Giersen
+4431 : Stein
+4432 : Macco
+4433 : Fouque
+4434 : Burchet
+4435 : Hamsun
+4436 : Huylens
+4437 : Keytori
+4438 : Law Kit
+4439 : Furipaso
+4440 : Rona Kira
+4441 : Mowkerai
+4442 : Al Aumera
+4443 : Boramikki
+4444 : Reylack
+4445 : Semini
+4446 : Iwam Russel
+4447 : Islero
+4448 : Salsalo
+4449 : Huno Sametz
+4450 : Elcherino
+4451 : Enbuler
+4452 : Elimelto
+4453 : Efervoltz
+4454 : Scireni
+4455 : Froequertoli
+4456 : Bkhalin
+4457 : Ganarrin
+4458 : Kayukin
+4459 : Carl Anagleko
+4460 : Verdonan
+4461 : Guarzo Nerla
+4462 : Camirra
+4463 : Coul Lomer
+4464 : Cruz Rorez
+4465 : Hanue
+4466 : Potelk
+4467 : Durlmints
+4468 : Korthe
+4469 : Dari Sinpa
+4470 : Zarmec
+4471 : Sagatz
+4472 : Lirazal
+4473 : Gianpaas
+4474 : Jil Paniska
+4475 : Wiego
+4476 : Benuki
+4477 : Gulangiala
+4478 : Bohren
+4479 : Sforga
+4480 : Sagaf
+4481 : Seiron
+4482 : Shurak
+4483 : De Squeran
+4484 : Siljome
+4485 : Dely Run
+4486 : Sarteric
+4487 : Djerac
+4488 : Ladane
+4489 : Iemona
+4490 : Burnolen
+4491 : Stjanoric
+4492 : Morteno
+4493 : Parl Salsa
+4494 : Balthan Low
+4495 : Pal Arselon
+4496 : Elkama
+4497 : Balanov
+4498 : Den Vessio
+4499 : Shirawtel
+4500 : Lemtiel
+4501 : Caremeli
+4502 : Pursel
+4503 : Bussarana
+4504 : Landroam
+4505 : Froma
+4506 : Fil Da Buuni
+4507 : Skorimilov
+4508 : Alna
+4509 : Mirakenic
+4510 : Brander
+4511 : Hoeitor
+4512 : Kena Antenon
+4513 : Cardoro
+4514 : Barool
+4515 : Chimral
+4516 : Higore
+4517 : Rozerio
+4518 : Calmen
+4519 : Mile Healy
+4520 : Simane
+4521 : Vunlersen
+4522 : Orhaimnalz
+4523 : Dairsell
+4524 : Dalshir
+4525 : Mil Landelef
+4526 : Djiutaleff
+4527 : Sortund
+4528 : Le Tecela
+4529 : Rootz Eliquelo
+4530 : Yalem
+4531 : Shirare
+4532 : Bemkap
+4533 : Alele
+4534 : Azpnira
+4535 : Al Imile
+4536 : Silawten
+4537 : Hejumok
+4538 : Betlav
+4539 : Emnejaer
+4540 : Castenno
+4541 : Datohersi
+4542 : Jameyron
+4543 : Girocani
+4544 : Djeraigho
+4545 : Selce Colerton
+4546 : Begrstaron
+4547 : Ziede
+4548 : Irtein
+4549 : Barcao
+4550 : Remoole
+4551 : Hecarro
+4552 : Pursari
+4553 : Bonsak
+4554 : Vueton
+4555 : Maycao
+4556 : Marrius
+4557 : Fule
+4558 : Pjiromel
+4559 : Lulu Seiran
+4560 : Ragli
+4561 : Runan Dona
+4562 : Derrai
+4563 : Ron Da Buuni
+4564 : Cantoni
+4565 : Minilovic
+4566 : Zawanta
+4567 : Ramaeno
+4568 : Jernisch
+4569 : Prosimeski
+4570 : Fenorra
+4571 : Tareski
+4572 : Nigmere
+4573 : Janlu
+4574 : Joy Corsa
+4575 : Saint Dengalo
+4576 : Sircanto
+4577 : Hinterfern
+4578 : Pettscho
+4579 : Ambletone
+4580 : Potequino
+4581 : Dental
+4582 : Borjich
+4583 : Koodowner
+4584 : Qulym
+4585 : Magateler
+4586 : Mahelnandes
+4587 : Olovto
+4588 : Oyleh
+4589 : Wlect
+4590 : Sondoh
+4591 : Fsow
+4592 : Deliuton
+4593 : Bolsic
+4594 : Telkear
+4595 : Malo Sila
+4596 : Malquin
+4597 : Andrews
+4598 : Baker
+4599 : Carter
+4600 : Cooper
+4601 : Gibson
+4602 : Jackson
+4603 : Mitchell
+4604 : Murray
+4605 : Newman
+4606 : Reeves
+4607 : Rowland
+4608 : Shaw
+4609 : Simpson
+4610 : Walton
+4611 : Wilkins
+4612 : Wood
+4613 : Adam
+4614 : Andre
+4615 : Bouquet
+4616 : Clement
+4617 : Dupont
+4618 : Ettori
+4619 : Fernandez
+4620 : Guegan
+4621 : Jean
+4622 : Leclerc
+4623 : Marchand
+4624 : Martel
+4625 : Perrin
+4626 : Renard
+4627 : Riou
+4628 : Traore
+4629 : Barth
+4630 : Baumann
+4631 : Berger
+4632 : Dietrich
+4633 : Eckstein
+4634 : Fischer
+4635 : Hoffmann
+4636 : Holzer
+4637 : Kaiser
+4638 : Kremer
+4639 : Lindner
+4640 : Lorenz
+4641 : Schmidt
+4642 : Schwarz
+4643 : Wolf
+4644 : Bianchi
+4645 : Palmieri
+4646 : Arts
+4647 : Bos
+4648 : Doesburg
+4649 : Hoekstra
+4650 : Jacobs
+4651 : Koeman
+4652 : Kooistra
+4653 : Postma
+4654 : Van den Berg
+4655 : Van der Meer
+4656 : Camacho
+4657 : Chapi
+4658 : Gutierrez
+4659 : Herrero
+4660 : Menendez
+4661 : Merino
+4662 : Navarro
+4663 : Pelaez
+4664 : Prieto
+4665 : Rubio
+4666 : Sanz
+4667 : Serrano
+4668 : Soler
+4669 : Weber
+4670 : Cuypers
+4671 : Mertens
+4672 : Thijs
+4673 : Nikolov
+4674 : Bilic
+4675 : Bosnjak
+4676 : Siegl
+4677 : Jacobsen
+4678 : Aaltonen
+4679 : Delios
+4680 : Ioannidis
+4681 : Szalai
+4682 : Conwey
+4683 : O'Sullivan
+4684 : Clarke
+4685 : Jasinski
+4686 : Andre
+4687 : Sousa
+4688 : Buga
+4689 : Alexeev
+4690 : Zakharov
+4691 : Graham
+4692 : McKenzie
+4693 : Franovic
+4694 : Jovancevic
+4695 : Nikolic
+4696 : Mattsson
+4697 : Ahmet
+4698 : Cem
+4699 : Engin
+4700 : Stoyanov
+4701 : Griffiths
+4702 : Komol
+4703 : Abdel Salam
+4704 : El Moubarki
+4705 : Shittu
+4706 : Khumalo
+4707 : Mokrani
+4708 : Chacon
+4709 : Samuels
+4710 : Cervantes
+4711 : Buchanan
+4712 : Acosta
+4713 : Bustos
+4714 : Cabrera
+4715 : Juarez
+4716 : Rivero
+4717 : Zarate
+4718 : Borges
+4719 : Guimaraes
+4720 : Machado
+4721 : Nascimento
+4722 : Ribeiro
+4723 : Soares
+4724 : Cocio
+4725 : Rolong
+4726 : Fatecha
+4727 : Prandini
+4728 : Wang Mingwei
+4729 : Noushevar
+4730 : Yamada
+4731 : Kim Cyun Hi
+4732 : Sahafi
+4733 : Boffa
+4734 : Bradley
+4735 : Oliver
+4736 : Spencer
+4737 : Benon
+4738 : Moulin
+4739 : Wiart
+4740 : Gunther
+4741 : Huber
+4742 : Kruger
+4743 : Gambino
+4744 : Nijkamp
+4745 : Van Dijk
+4746 : Espinosa
+4747 : Oscar
+4748 : Ramon
+4749 : Feurer
+4750 : Matic
+4751 : Gottwald
+4752 : Frederiksen
+4753 : Duffy
+4754 : Hugo
+4755 : Yegorov
+4756 : Fredriksson
+4757 : Shubin
+4758 : Orellano
+4759 : Solimar
+4760 : Kobayashi
+4761 : Matsumoto
+4762 : Sasaki
+4763 : Shimizu
+4764 : Takahashi
+4765 : Kim U Don
+4766 : Kim Jon Yoru
+4767 : Kim Myon U
+4768 : I Gyon Fun
+4769 : I Chol Yon
+4770 : Park Jyun Hi
+4771 : Che Hyon Hon
+4772 : Hong Yon Nam
+4773 : Cho Jin Wha
+4774 : Dulic
+4775 : Celnili
+4776 : Barota
+4777 : Kelsen
+4778 : Vornander
+4779 : Edingson
+4780 : Nachdecal
+4781 : Harty
+4782 : Ostwaut
+4783 : Njorgo
