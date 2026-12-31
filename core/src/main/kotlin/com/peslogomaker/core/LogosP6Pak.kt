@@ -79,6 +79,9 @@ class LogosP6Pak private constructor(
     companion object {
         fun logoLabel(id: Int): String = if (id <= 114) "Bandera $id" else "Escudo $id"
 
+        /** El `logos.p6pak` por defecto del juego: los bancos originales tal como vienen en la ISO. */
+        fun p6PakFromIso(iso: java.nio.channels.FileChannel): ByteArray = writeP6Pak(LogosIso.banks(iso))
+
         /** Lee un P6PAK v1 (valida cabecera, índice y CRC32) y decodifica sus bancos 2350/2347. */
         fun fromBytes(bytes: ByteArray): LogosP6Pak {
             val banks = readP6Pak(bytes)

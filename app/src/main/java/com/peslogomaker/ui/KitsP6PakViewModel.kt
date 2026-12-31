@@ -50,6 +50,19 @@ class KitsP6PakViewModel(app: Application) : AndroidViewModel(app) {
         "Archivo nuevo: pon kits o importa un GDB y guarda"
     }
 
+    /** Un `kits.p6pak` nuevo con todo lo que diga `map.txt` en la carpeta elegida (uni o GDB). */
+    fun createFromMap(tree: Uri) = work("No se pudo crear desde map.txt") {
+        val created = KitsP6Pak()
+        val report = withGdb(getApplication(), tree, true) { GdbKits.import(created, it, null, false, ::toPng) }
+        require(report.kits > 0 || report.configs > 0) { "no se encontró ningún kit" + warningText(report.warnings) }
+        withContext(Dispatchers.Main) {
+            pak = created
+            revision++
+        }
+        "Creado: ${report.teams} equipos, ${report.kits} kits, ${report.configs} configuraciones (falta guardar)" +
+            warningText(report.warnings)
+    }
+
     fun open(uri: Uri) = work("No se pudo abrir el archivo") {
         val app = getApplication<Application>()
         // Copia de trabajo: así se puede guardar encima del archivo original sin leer de él.

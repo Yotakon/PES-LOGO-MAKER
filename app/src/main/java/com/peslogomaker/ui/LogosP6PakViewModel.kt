@@ -105,23 +105,56 @@ class LogosP6PakViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             res.onSuccess { (set, name, size) ->
-                logos = set
-                revision++
-                fileName = if (name.lowercase().endsWith(".p6pak")) name else "logos.p6pak"
-                fileInfo = "${set.totalLogos} logos (${set.flagIds.size} banderas, ${set.crestIds.size} escudos) · $size B"
-                if (selectedId !in set.logoIds) selectedId = set.logoIds.firstOrNull() ?: 0
-                source = null
-                sourceLabel = ""
-                source32 = null
-                source32Label = ""
-                preview = null
-                applied = false
-                appliedMessage = ""
-                export = ExportState.Idle
+                show(set, if (name.lowercase().endsWith(".p6pak")) name else "logos.p6pak", size)
             }.onFailure {
                 error = "No se pudo abrir el P6PAK: ${it.message ?: "formato no admitido"}"
             }
         }
+    }
+
+    var creating by mutableStateOf(false)
+        private set
+
+    /** Crea el `logos.p6pak` por defecto a partir de la ISO original (falta guardarlo). */
+    fun createFromIso(uri: Uri) {
+        if (creating) return
+        creating = true
+        viewModelScope.launch {
+            error = null
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    val pfd = getApplication<Application>().contentResolver.openFileDescriptor(uri, "r")
+                        ?: error("no se pudo leer la ISO")
+                    val bytes = pfd.use { fd ->
+                        java.io.FileInputStream(fd.fileDescriptor).use { LogosP6Pak.p6PakFromIso(it.channel) }
+                    }
+                    LogosP6Pak.fromBytes(bytes) to bytes.size
+                }
+            }
+            res.onSuccess { (set, size) ->
+                show(set, "logos.p6pak", size)
+                fileInfo += " · creado desde la ISO, falta guardar"
+            }.onFailure {
+                error = "No se pudo crear desde la ISO: ${it.message ?: "formato no admitido"}"
+            }
+            creating = false
+        }
+    }
+
+    private fun show(set: LogosP6Pak, name: String, size: Int) {
+        logos = set
+        revision++
+        fileName = name
+        fileInfo = "${set.totalLogos} logos (${set.flagIds.size} banderas, ${set.crestIds.size} escudos) · $size B"
+        if (selectedId !in set.logoIds) selectedId = set.logoIds.firstOrNull() ?: 0
+        source = null
+        sourceLabel = ""
+        source32 = null
+        source32Label = ""
+        preview = null
+        applied = false
+        appliedMessage = ""
+        export = ExportState.Idle
     }
 
     fun selectLogo(id: Int) {

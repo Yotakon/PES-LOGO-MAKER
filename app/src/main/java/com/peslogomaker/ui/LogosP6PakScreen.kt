@@ -55,6 +55,9 @@ fun LogosP6PakScreen() {
     val pickP6Pak = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) vm.loadP6Pak(uri)
     }
+    val pickIso = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) vm.createFromIso(uri)
+    }
     val saveP6Pak = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) vm.save(uri)
     }
@@ -71,7 +74,7 @@ fun LogosP6PakScreen() {
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                P6PakOpen(vm) { pickP6Pak.launch("*/*") }
+                P6PakOpen(vm, { pickP6Pak.launch("*/*") }) { pickIso.launch("*/*") }
                 if (vm.logos != null) {
                     P6PakPicker(vm)
                     P6PakSelected(vm)
@@ -85,7 +88,7 @@ fun LogosP6PakScreen() {
                     Modifier.weight(1f).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    P6PakOpen(vm) { pickP6Pak.launch("*/*") }
+                    P6PakOpen(vm, { pickP6Pak.launch("*/*") }) { pickIso.launch("*/*") }
                     if (vm.logos != null) {
                         P6PakPicker(vm)
                         P6PakSelected(vm)
@@ -106,9 +109,13 @@ fun LogosP6PakScreen() {
 }
 
 @Composable
-private fun P6PakOpen(vm: LogosP6PakViewModel, onOpen: () -> Unit) {
+private fun P6PakOpen(vm: LogosP6PakViewModel, onOpen: () -> Unit, onIso: () -> Unit) {
     Section("logos.p6pak (PES6 RECOMP PSP)") {
         Button(onClick = onOpen, modifier = Modifier.fillMaxWidth()) { Text("Abrir logos.p6pak") }
+        OutlinedButton(onClick = onIso, enabled = !vm.creating, modifier = Modifier.fillMaxWidth()) {
+            Text("Crear desde la ISO de PES6")
+        }
+        if (vm.creating) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (vm.fileInfo.isNotEmpty()) {
             Text(vm.fileInfo, style = MaterialTheme.typography.bodySmall)
         } else {

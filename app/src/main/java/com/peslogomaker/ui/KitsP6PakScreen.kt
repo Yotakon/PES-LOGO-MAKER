@@ -58,14 +58,21 @@ fun KitsP6PakScreen() {
     val tree = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) {
         if (it != null) vm.importGdb(it, true)
     }
-    var confirmNew by remember { mutableStateOf(false) }
-    if (confirmNew) {
+    val mapTree = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) {
+        if (it != null) vm.createFromMap(it)
+    }
+    // Acción pendiente de confirmar porque sustituye el archivo abierto.
+    var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun replacing(action: () -> Unit) {
+        if (vm.pak == null) action() else pending = action
+    }
+    pending?.let { action ->
         AlertDialog(
-            onDismissRequest = { confirmNew = false },
+            onDismissRequest = { pending = null },
             title = { Text("Crear archivo nuevo") },
             text = { Text("Se perderán los cambios sin guardar del archivo abierto.") },
-            confirmButton = { TextButton(onClick = { confirmNew = false; vm.create() }) { Text("Crear") } },
-            dismissButton = { TextButton(onClick = { confirmNew = false }) { Text("Cancelar") } },
+            confirmButton = { TextButton(onClick = { pending = null; action() }) { Text("Crear") } },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancelar") } },
         )
     }
     Column(
@@ -77,9 +84,14 @@ fun KitsP6PakScreen() {
                 Text("Abrir kits.p6pak")
             }
             OutlinedButton(
-                onClick = { if (vm.pak == null) vm.create() else confirmNew = true },
+                onClick = { replacing(vm::create) },
                 enabled = !vm.busy, modifier = Modifier.fillMaxWidth(),
             ) { Text("Crear kits.p6pak nuevo") }
+            OutlinedButton(
+                onClick = { replacing { mapTree.launch(null) } },
+                enabled = !vm.busy, modifier = Modifier.fillMaxWidth(),
+            ) { Text("Crear desde map.txt (carpeta uni)") }
+            Text("Elige la carpeta que tiene map.txt y las carpetas de los equipos.", style = MaterialTheme.typography.bodySmall)
             if (vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (vm.message.isNotEmpty()) Text(vm.message, style = MaterialTheme.typography.bodySmall)
             vm.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
