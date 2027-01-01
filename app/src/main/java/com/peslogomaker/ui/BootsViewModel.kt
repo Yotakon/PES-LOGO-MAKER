@@ -17,16 +17,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** Lo que muestra la pantalla: copia del PAK, para no leerlo mientras otro hilo lo cambia. */
-data class BootsState(val textures: Map<Int, ByteArray>, val players: Map<Int, Int>)
+/** Lo que muestra la pantalla: el botín de cada jugador (ID -> PNG 256×128), copiado para la UI. */
+data class BootsState(val boots: Map<Int, ByteArray>)
 
-/** Crea y edita `assets/boots.p6pak`. */
+/** Crea y edita `assets/boots.p6pak` con un botín por ID de jugador. */
 class BootsViewModel(app: Application) : AndroidViewModel(app) {
 
     private var pak = BootsP6Pak()
-    var state by mutableStateOf(BootsState(emptyMap(), emptyMap()))
+    var state by mutableStateOf(BootsState(emptyMap()))
         private set
-    var selected by mutableIntStateOf(0)
     var player by mutableIntStateOf(0)
     var query by mutableStateOf("")
     var onlyAssigned by mutableStateOf(false)
@@ -44,27 +43,28 @@ class BootsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun open(uri: Uri) = work("No se pudo abrir") {
         pak = BootsP6Pak.open(read(uri))
-        "Abierto: ${pak.bootIds.size} botines, ${pak.assigned.size} jugadores"
+        "Abierto: ${pak.assigned.size} jugadores con botín"
     }
 
     fun import(uri: Uri, folder: Boolean) = work("No se pudo importar map.txt") {
         val report = withGdb(getApplication(), uri, folder) { pak.import(it, ::decode) }
-        "Importado: ${report.textures} botines, ${report.players} jugadores (falta guardar)" + warningText(report.warnings)
-    }
-
-    fun addBoot(uri: Uri) = work("No se pudo añadir el botín") {
-        val id = addPng(uri)
-        withContext(Dispatchers.Main) { selected = id }
-        "Botín $id añadido: toca un jugador para ponérselo"
+        "Importado: ${report.players} jugadores con botín (${report.files} PNG) (falta guardar)" +
+            warningText(report.warnings)
     }
 
     /** Pone al jugador elegido un PNG propio, como una línea de map.txt. */
     fun setPlayerBoot(uri: Uri) = work("No se pudo poner el botín") {
         val target = player
-        val id = addPng(uri)
-        pak.assign(target, id)
-        withContext(Dispatchers.Main) { selected = id }
-        "Jugador $target: botín $id (falta guardar)"
+        require(target in 1 until 8192) { "toca primero un jugador" }
+        val image = decode(read(uri)) ?: error("no es una imagen")
+        val boot = BootsP6Pak.compose(image) ?: error("la imagen debe medir 170×256 (o 256×256)")
+        pak.setBoot(target, BootsP6Pak.encodePng(boot))
+        "Jugador $target: botín puesto (falta guardar)"
+    }
+
+    fun removeBoot() = work("No se pudo quitar") {
+        pak.removeBoot(player)
+        "Jugador $player: botín quitado (falta guardar)"
     }
 
     fun export(target: Uri) = work("No se pudo exportar") {
@@ -72,25 +72,8 @@ class BootsViewModel(app: Application) : AndroidViewModel(app) {
         "Exportado: edita boots/map.txt y los PNG, y vuelve a importar"
     }
 
-    private fun addPng(uri: Uri): Int {
-        val image = decode(read(uri)) ?: error("no es una imagen")
-        val boot = BootsP6Pak.compose(image) ?: error("la imagen debe medir 170×256 (o 256×256)")
-        return pak.addTexture(BootsP6Pak.encodePng(boot))
-    }
-
     private fun openOutput(target: Uri) =
         getApplication<Application>().contentResolver.openOutputStream(target, "wt")!!
-
-    fun removeBoot() = work("No se pudo quitar") {
-        pak.removeTexture(selected)
-        "Botín quitado (falta guardar)"
-    }
-
-    /** Pone el botín elegido al jugador; si ya lo tiene, se lo quita. */
-    fun toggle() = work("No se pudo asignar") {
-        if (pak.assigned[player] == selected) pak.unassign(player) else pak.assign(player, selected)
-        ""
-    }
 
     fun save(target: Uri) = work("No se pudo guardar") {
         // Primero a un temporal: si falla, el archivo elegido queda como estaba.
@@ -126,10 +109,8 @@ class BootsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val res = withContext(Dispatchers.IO) { runCatching { block() } }
             res.onSuccess { message = it }.onFailure { error = "$fail: ${it.message ?: "error"}" }
-            state = withContext(Dispatchers.IO) {
-                BootsState(pak.bootIds.associateWith { pak.texture(it)!! }, HashMap(pak.assigned))
-            }
-            if (selected !in state.textures) selected = state.textures.keys.minOrNull() ?: 0
+            state = withContext(Dispatchers.IO) { BootsState(LinkedHashMap(pak.assigned)) }
+            if (player !in state.boots) player = state.boots.keys.firstOrNull() ?: 0
             busy = false
         }
     }

@@ -213,10 +213,14 @@ banco comparte **256 entradas** (índice 0 transparente → 255 RGBA útiles) co
 
 ## Pestaña Botines (PES6 RECOMP PSP)
 
-Crea y edita `boots.p6pak` (va en `PES6Recomp/assets/`). El juego elige el botín por el ID del
-jugador y cada uno puede tener el suyo: toca un jugador y pulsa **Elegir su botín (PNG)**. Los
-jugadores creados o que no salen en la lista se buscan escribiendo su ID (1 a 8191).
+Crea y edita `boots.p6pak` (va en `PES6Recomp/assets/`). El botín es **de cada jugador, por su ID**
+(como el `GDB/boots/map.txt` de Kitserver de PC): el PAK guarda una textura 256×128 y su mapa por
+cada ID de jugador. Toca un jugador y pulsa **Elegir su botín (PNG 170×256)** para ponérselo o
+cambiarlo; **Quitarle el botín** se lo quita. Los jugadores creados o que no salen en la lista se
+buscan escribiendo su ID (1 a 8191).
 
-Como en Kitserver, se puede **exportar `map.txt` y PNG (zip)**, editar `boots/map.txt`
-(`<id o nombre>,"archivo.png"`) y volver a importarlo. Para que las líneas borradas desaparezcan,
-pulsa antes **Empezar de cero**.
+**Importar `map.txt` (zip o carpeta)** lee el mapa de PC (`<id o nombre>,"archivo.png"`, con
+comentarios `#`/`;`, comillas opcionales, rutas con `\` y codificación UTF-8 o Latin-1) y deja a
+cada jugador con su propio PNG. **Exportar `map.txt` y PNG (zip)** devuelve un `GDB/boots` con
+`boots/map.txt` y un PNG por jugador. Para que las líneas borradas desaparezcan, pulsa antes
+**Empezar de cero**.

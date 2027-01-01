@@ -2,6 +2,9 @@ package com.peslogomaker.core
 
 import java.io.ByteArrayOutputStream
 import java.io.OutputStream
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.CodingErrorAction
 import java.util.TreeMap
 import java.util.zip.CRC32
 import java.util.zip.Deflater
@@ -12,49 +15,48 @@ import java.util.zip.ZipOutputStream
 class PixelImage(val width: Int, val height: Int, val pixels: IntArray)
 
 /**
- * `assets/boots.p6pak` de PES6 RECOMP PSP (docs/90): texturas de botín 256×128 con tres paneles
- * (tipo 13) y el botín de cada jugador (tipo 14).
+ * `assets/boots.p6pak` de PES6 RECOMP PSP (docs/90): el botín es de cada jugador, por su ID.
+ * Cada jugador con botín lleva una textura 256×128 (tipo 13, con el ID del jugador) y su entrada
+ * de mapa (tipo 14, ID del jugador -> su botín). Igual que el `map.txt` de Kitserver de PC:
+ * `<id de jugador o nombre>,"archivo.png"`.
  */
 class BootsP6Pak {
-    private val textures = TreeMap<Int, ByteArray>()
-    private val players = TreeMap<Int, Int>()
+    private class Boot(val png: ByteArray, var name: String? = null)
 
-    val bootIds: List<Int> get() = textures.keys.toList()
-    val assigned: Map<Int, Int> get() = players
+    /** Botines por ID de jugador. */
+    private val boots = TreeMap<Int, Boot>()
 
-    fun texture(boot: Int): ByteArray? = textures[boot]
+    val playerIds: List<Int> get() = boots.keys.toList()
+    val assigned: Map<Int, ByteArray> get() = boots.mapValues { it.value.png }
 
-    /** Añade una textura ya compuesta; si ya existe la misma, devuelve su número. */
-    fun addTexture(png: ByteArray): Int {
+    fun boot(player: Int): ByteArray? = boots[player]?.png
+
+    /** Nombre de archivo original del `map.txt` (si vino de uno), para exportarlo igual. */
+    fun name(player: Int): String? = boots[player]?.name
+
+    /** Pone a un jugador su botín: PNG 256×128 con el panel repetido en los tres. */
+    fun setBoot(player: Int, png: ByteArray, name: String? = null) {
+        require(player in 1 until MAX_PLAYER) { "jugador fuera de rango (1 a ${MAX_PLAYER - 1})" }
         require(KitsP6Pak.gameReadableSize(png) == (256 to 128)) { "la textura de botín debe ser PNG 256×128" }
-        textures.entries.firstOrNull { it.value.contentEquals(png) }?.let { return it.key }
-        require(textures.size < MAX_TEXTURES) { "no caben más de $MAX_TEXTURES botines" }
-        val id = (if (textures.isEmpty()) 0 else textures.lastKey()) + 1
-        textures[id] = png
-        return id
+        boots[player] = Boot(png, name)
     }
 
-    fun removeTexture(boot: Int) {
-        textures.remove(boot)
-        players.entries.removeAll { it.value == boot }
+    fun removeBoot(player: Int) {
+        boots.remove(player)
     }
 
-    fun assign(player: Int, boot: Int) {
-        require(player in 1 until MAX_PLAYER) { "jugador fuera de rango" }
-        require(boot in textures) { "ese botín no existe" }
-        players[player] = boot
+    fun clear() {
+        boots.clear()
     }
 
-    fun unassign(player: Int) {
-        players.remove(player)
-    }
-
+    /** Escribe el P6PAK con una textura y un mapa por ID de jugador. */
     fun write(out: OutputStream): Long {
-        require(textures.isNotEmpty() && players.isNotEmpty()) { "asigna al menos un botín a un jugador" }
-        val rows = textures.map { Triple((TYPE_TEX shl 24) or it.key, TYPE_TEX, it.value) } +
-            players.map { (p, b) ->
-                Triple((TYPE_MAP shl 24) or p, TYPE_MAP, ByteArray(4).also { putLe(it, 0, b) })
-            }
+        require(boots.isNotEmpty()) { "pon al menos un botín a un jugador" }
+        val rows = ArrayList<Triple<Int, Int, ByteArray>>(boots.size * 2)
+        for ((player, boot) in boots) {
+            rows.add(Triple((TYPE_TEX shl 24) or player, TYPE_TEX, boot.png))
+            rows.add(Triple((TYPE_MAP shl 24) or player, TYPE_MAP, ByteArray(4).also { putLe(it, 0, player) }))
+        }
         val head = ByteArray(16 + 32 * rows.size)
         "P6PK".toByteArray(Charsets.US_ASCII).copyInto(head)
         putLe(head, 4, 1)
@@ -82,11 +84,11 @@ class BootsP6Pak {
     }
 
     /**
-     * Devuelve los botines como `GDB/boots` de Kitserver: un zip con `boots/map.txt` y un PNG 170×256
-     * por botín usado, para editarlos y volver a importarlos.
+     * Devuelve los botines como `GDB/boots` de Kitserver: un zip con `boots/map.txt`
+     * (`<id de jugador>,"archivo.png"`) y un PNG 170×256 por jugador, para editarlos y volver a importarlos.
      */
     fun export(out: OutputStream, decode: (ByteArray) -> PixelImage?) {
-        require(players.isNotEmpty()) { "no hay ningún jugador con botín" }
+        require(boots.isNotEmpty()) { "no hay ningún jugador con botín" }
         val names = PlayerList.players.associate { it.id to it.name }
         val zip = ZipOutputStream(out)
         fun entry(name: String, data: ByteArray) {
@@ -94,40 +96,47 @@ class BootsP6Pak {
             zip.write(data)
             zip.closeEntry()
         }
-        val map = StringBuilder("# <id o nombre del jugador>,\"archivo.png\"\n")
-        for ((player, boot) in players) {
-            map.append("$player,\"boot_$boot.png\"")
+        val files = LinkedHashMap<String, ByteArray>()
+        val map = StringBuilder("# <id de jugador>,\"archivo.png\"\n")
+        for ((player, boot) in boots) {
+            val png = boot.png
+            var file = safeName(boot.name)
+            val clash = files[file]
+            if (clash != null && !clash.contentEquals(png)) {
+                val base = file.removeSuffix(".png")
+                file = "${base}_$player.png"
+            }
+            if (file !in files) {
+                val img = decode(png) ?: error("jugador $player: PNG ilegible")
+                val px = IntArray(170 * 256) { img.pixels[(it / 170 / 2) * img.width + (it % 170) / 2] }
+                files[file] = encodePng(PixelImage(170, 256, px))
+            }
+            map.append("$player,\"$file\"")
             names[player]?.let { map.append("  # $it") }
             map.append('\n')
         }
         entry("boots/map.txt", map.toString().toByteArray(Charsets.UTF_8))
-        for (boot in players.values.toSortedSet()) {
-            val img = decode(textures.getValue(boot)) ?: error("botín $boot: PNG ilegible")
-            val px = IntArray(170 * 256) { img.pixels[(it / 170 / 2) * img.width + (it % 170) / 2] }
-            entry("boots/boot_$boot.png", encodePng(PixelImage(170, 256, px)))
-        }
+        for ((file, png) in files) entry("boots/$file", png)
         zip.finish()
     }
 
-    class Report(val textures: Int, val players: Int, val warnings: List<String>)
+    class Report(val players: Int, val files: Int, val warnings: List<String>)
 
-    /** Importa `GDB/boots/map.txt` (`<id o nombre>,"archivo.png"`). Sustituye el botín de los jugadores del mapa. */
+    /**
+     * Importa `GDB/boots/map.txt` de Kitserver de PC (`<id o nombre>,"archivo.png"`): cada línea
+     * deja al jugador con SU botín (no hay tipos de botín compartidos).
+     */
     fun import(source: GdbSource, decode: (ByteArray) -> PixelImage?): Report {
         val root = source.findRoot("boots")
-        val text = String(source.read("${root}map.txt"), Charsets.UTF_8).removePrefix("\uFEFF")
+        val text = decodeMap(source.read("${root}map.txt")).removePrefix("\uFEFF")
         val warnings = ArrayList<String>()
-        val done = HashMap<String, Int?>()
+        val done = HashMap<String, ByteArray?>()
         val seen = HashSet<Int>()
         for (raw in text.lines()) {
-            val line = raw.trim()
-            if (line.isEmpty() || line.startsWith("#") || line.startsWith(";") || ',' !in line) continue
-            val who = line.substringBefore(',').trim().trim('"')
-            var file = line.substringAfter(',').trim()
-            file = if (file.startsWith("\"")) file.substring(1).substringBefore('"') else file.substringBefore(',').trim()
-            file = file.replace('\\', '/')
-            if (who.isEmpty() || file.isEmpty()) continue
-            if (".." in file.split('/') || file.startsWith("/")) {
-                warnings.add("ruta no permitida: $file")
+            val (who, rawFile) = parseLine(raw) ?: continue
+            val file = normalizePath(rawFile)
+            if (file == null) {
+                warnings.add("ruta no permitida: $rawFile")
                 continue
             }
             val id = if (who.all { it in '0'..'9' }) who.toIntOrNull() else PlayerList.idOf(who)
@@ -136,28 +145,23 @@ class BootsP6Pak {
                 continue
             }
             if (id in seen) continue
-            val boot = done.getOrPut(file) {
+            val png = done.getOrPut(file) {
                 val img = if (source.exists("$root$file")) decode(source.read("$root$file")) else null
-                val png = img?.let { compose(it) }?.let { encodePng(it) }
-                if (png == null) {
-                    warnings.add("$file: falta o no sirve para botín")
-                    null
-                } else {
-                    addTexture(png)
-                }
+                val composed = img?.let { compose(it) }?.let { encodePng(it) }
+                if (composed == null) warnings.add("$file: falta o no sirve para botín")
+                composed
             } ?: continue
             seen.add(id)
-            players[id] = boot
+            boots[id] = Boot(png, file)
         }
         require(seen.isNotEmpty()) { "map.txt no tiene ningún jugador con botín válido" }
-        return Report(done.values.filterNotNull().distinct().size, seen.size, warnings)
+        return Report(seen.size, done.values.count { it != null }, warnings)
     }
 
     companion object {
         private const val TYPE_TEX = 13
         private const val TYPE_MAP = 14
         private const val MAX_PLAYER = 8192
-        private const val MAX_TEXTURES = MAX_PLAYER
         private const val MAX_FILE = 512L shl 20
 
         fun open(bytes: ByteArray): BootsP6Pak {
@@ -167,24 +171,32 @@ class BootsP6Pak {
             val n = le(bytes, 8)
             require(n in 0..65536 && 16L + 32L * n <= bytes.size) { "índice P6PAK inválido" }
             val pak = BootsP6Pak()
+            val textures = HashMap<Int, ByteArray>()
             val maps = ArrayList<Pair<Int, Int>>()
             for (i in 0 until n) {
                 val p = 16 + 32 * i
                 val id = le(bytes, p)
                 val type = le(bytes, p + 4)
                 require(type == TYPE_TEX || type == TYPE_MAP) { "este P6PAK no es de botines" }
+                require(le(bytes, p + 8) == 0 && le(bytes, p + 24) == 1) { "entrada P6PAK no válida" }
                 val off = le(bytes, p + 12)
                 val size = le(bytes, p + 16)
                 require(off >= 0 && size > 0 && off.toLong() + size <= bytes.size) { "entrada fuera de rango" }
                 val data = bytes.copyOfRange(off, off + size)
                 require(CRC32().apply { update(data) }.value.toInt() == le(bytes, p + 20)) { "CRC incorrecto" }
-                if (type == TYPE_TEX) pak.textures[id and 0xFFFFFF] = data
-                else {
+                val key = id and 0xFFFFFF
+                if (type == TYPE_TEX) {
+                    require(KitsP6Pak.gameReadableSize(data) == (256 to 128)) {
+                        "la textura de botín ${key} no es PNG 256×128"
+                    }
+                    textures[key] = data
+                } else {
                     require(size >= 4) { "asignación inválida" }
-                    maps.add((id and 0xFFFFFF) to le(data, 0))
+                    require(key in 1 until MAX_PLAYER) { "jugador $key fuera de rango" }
+                    maps.add(key to le(data, 0))
                 }
             }
-            for ((player, boot) in maps) if (boot in pak.textures) pak.players[player] = boot
+            for ((player, boot) in maps) textures[boot]?.let { pak.boots[player] = Boot(it) }
             return pak
         }
 
@@ -247,6 +259,55 @@ class BootsP6Pak {
             chunk("IDAT", z.toByteArray())
             chunk("IEND", ByteArray(0))
             return out.toByteArray()
+        }
+
+        /** Línea de `map.txt`: `<id o nombre>,"archivo"`; admite comillas opcionales y comentario # o ;. */
+        private fun parseLine(raw: String): Pair<String, String>? {
+            val line = raw.trim()
+            if (line.isEmpty() || line.startsWith("#") || line.startsWith(";")) return null
+            val comma = line.indexOf(',')
+            if (comma < 0) return null
+            val who = line.substring(0, comma).trim().trim('"')
+            var rest = line.substring(comma + 1).trim()
+            val file = if (rest.startsWith("\"")) {
+                val end = rest.indexOf('"', 1)
+                if (end < 0) rest.substring(1) else rest.substring(1, end)
+            } else {
+                val comment = rest.indexOfFirst { it == '#' || it == ';' }
+                if (comment >= 0) rest = rest.substring(0, comment)
+                rest.trim()
+            }
+            if (who.isEmpty() || file.isEmpty()) return null
+            return who to file
+        }
+
+        /** `map.txt` de Kitserver de PC: UTF-8 (con o sin BOM) o Latin-1 si no es UTF-8 válido. */
+        private fun decodeMap(raw: ByteArray): String = try {
+            Charsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+                .decode(ByteBuffer.wrap(raw)).toString()
+        } catch (_: CharacterCodingException) {
+            String(raw, Charsets.ISO_8859_1)
+        }
+
+        private fun normalizePath(path: String): String? {
+            val out = ArrayList<String>()
+            for (p in path.replace('\\', '/').split('/')) {
+                when (p) {
+                    "", "." -> Unit
+                    ".." -> if (out.isEmpty()) return null else out.removeAt(out.lastIndex)
+                    else -> out.add(p)
+                }
+            }
+            return out.joinToString("/").ifEmpty { null }
+        }
+
+        /** Nombre de archivo PNG seguro y sin carpetas para el zip de exportación. */
+        private fun safeName(name: String?): String {
+            val base = name?.replace('\\', '/')?.substringAfterLast('/')?.trim().orEmpty()
+            val clean = base.map { if (it.isLetterOrDigit() || it in "._- ()+[]&" ) it else '_' }.joinToString("")
+            return if (clean.endsWith(".png", ignoreCase = true) && clean.length > 4) clean else "botin.png"
         }
 
         private fun le(b: ByteArray, o: Int): Int = (b[o].toInt() and 0xFF) or ((b[o + 1].toInt() and 0xFF) shl 8) or
